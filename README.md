@@ -4,7 +4,7 @@
 [![Jakarta EE 11](https://shields.io)](https://jakarta.ee)
 [![Version](https://shields.io)](https://github.com)
 [![License](https://shields.io)](https://opensource.org)
-[![Initializr](https://shields.io)](https://<seu-usuario>.github.io/jakarta-boot/)
+[![Initializr](https://shields.io)](https://rjsilva90.github.io/jakarta-boot/)
 
 **Write Once, Configure Once.**  
 O **Jakarta Boot** é uma biblioteca Java leve, performática e *opinionated* projetada para eliminar o *boilerplate* XML/CLI (`persistence.xml`, `web.xml`, `faces-config.xml`, `beans.xml`) na configuração de servidores de aplicação (**WildFly, Payara, GlassFish, Open Liberty**) e contêineres servlet (**Apache Tomcat 11+**) em projetos **Jakarta EE 11**, aplicando **Security by Default** desde o primeiro deploy.
@@ -28,16 +28,16 @@ O **Jakarta Boot** é uma biblioteca Java leve, performática e *opinionated* pr
 
 Gere a estrutura completa do seu projeto **Jakarta Boot** direto pelo navegador (com `pom.xml`, `application.properties`, `.gitignore`, migrations e código inicial prontos para download):
 
-👉 **[Abrir Jakarta Boot Initializr](https://<seu-usuario>.github.io/jakarta-boot/)**
+👉 **[Abrir Jakarta Boot Initializr](https://rjsilva90.github.io/jakarta-boot/)**
 
 ### Presets Prontos (1 Clique)
 
 | Arquitetura | Servidor | Stack Incluída | Link Direto |
 | :--- | :--- | :--- | :--- |
-| **Web UI Moderna (Recomendado)** | Apache Tomcat 11+ | Jakarta Faces 4.1 + Flyway + H2 + Virtual Threads | [Gerar Projeto →](https://<seu-usuario>.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=faces,flyway,h2) |
-| **Web UI Corporativa** | Apache Tomcat 11+ | Jakarta Faces 4.1 + PrimeFaces 14 + PostgreSQL + Flyway | [Gerar Projeto →](https://<seu-usuario>.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=faces,primefaces,postgresql,flyway) |
-| **API REST + Segurança** | Apache Tomcat 11+ | JAX-RS + PostgreSQL + Flyway + OAuth2/OIDC | [Gerar Projeto →](https://<seu-usuario>.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=postgresql,flyway,oidc) |
-| **Enterprise Full Stack** | WildFly / Payara / Liberty | Jakarta Faces 4.1 + PostgreSQL + Liquibase + Multi-DataSource | [Gerar Projeto →](https://<seu-usuario>.github.io/jakarta-boot/?server=wildfly&java=21&vthreads=1&multids=1&deps=faces,postgresql,liquibase) |
+| **Web UI Moderna (Recomendado)** | Apache Tomcat 11+ | Jakarta Faces 4.1 + Flyway + H2 + Virtual Threads | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=faces,flyway,h2) |
+| **Web UI Corporativa** | Apache Tomcat 11+ | Jakarta Faces 4.1 + PrimeFaces 14 + PostgreSQL + Flyway | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=faces,primefaces,postgresql,flyway) |
+| **API REST + Segurança** | Apache Tomcat 11+ | JAX-RS + PostgreSQL + Flyway + OAuth2/OIDC | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=postgresql,flyway,oidc) |
+| **Enterprise Full Stack** | WildFly / Payara / Liberty | Jakarta Faces 4.1 + PostgreSQL + Liquibase + Multi-DataSource | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=wildfly&java=21&vthreads=1&multids=1&deps=faces,postgresql,liquibase) |
 
 ---
 
