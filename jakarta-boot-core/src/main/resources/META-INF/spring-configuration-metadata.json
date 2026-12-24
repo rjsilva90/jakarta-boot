@@ -1,0 +1,383 @@
+{
+  "groups": [
+    {
+      "name": "jakarta.profiles",
+      "description": "Configurações de perfis de execução do Jakarta Boot."
+    },
+    {
+      "name": "jakarta.datasource",
+      "description": "Configuração automática de DataSource e pool de conexões (suporta prefixos nomeados como jakarta.datasource.<nome>.*)."
+    },
+    {
+      "name": "jakarta.datasource.pool",
+      "description": "Configurações agnósticas do pool de conexões JDBC."
+    },
+    {
+      "name": "jakarta.jpa",
+      "description": "Configurações simplificadas do Jakarta Persistence 3.2 e Jakarta Data 1.0."
+    },
+    {
+      "name": "jakarta.flyway",
+      "description": "Configurações de migrations automáticas via Flyway."
+    },
+    {
+      "name": "jakarta.liquibase",
+      "description": "Configurações de migrations automáticas via Liquibase."
+    },
+    {
+      "name": "jakarta.threads.virtual",
+      "description": "Suporte a Virtual Threads (Project Loom / Java 21+)."
+    },
+    {
+      "name": "jakarta.security.oauth2",
+      "description": "Configuração declarativa de autenticação OAuth2 / OIDC / JWT."
+    },
+    {
+      "name": "jakarta.servlet.context-params",
+      "description": "Repasse genérico de parâmetros de inicialização (init-param) para o ServletContext."
+    },
+    {
+      "name": "jakarta.faces",
+      "description": "Autoconfiguração Zero-XML do Jakarta Faces 4.1."
+    },
+    {
+      "name": "jakarta.faces.validator",
+      "description": "Configurações de validação de componentes e Bean Validation no Jakarta Faces 4.1."
+    },
+    {
+      "name": "jakarta.i18n",
+      "description": "Configurações de internacionalização (i18n) e codificação UTF-8 automática."
+    },
+    {
+      "name": "jakarta.rest.problem-details",
+      "description": "Padronização global de erros HTTP no formato Problem Details RFC 9457."
+    },
+    {
+      "name": "jakarta.security.headers",
+      "description": "Cabeçalhos de segurança HTTP padrão (Security by Default)."
+    },
+    {
+      "name": "jakarta.server",
+      "description": "Configurações de comportamento HTTP e reverse proxy do servidor."
+    },
+    {
+      "name": "jakarta.health",
+      "description": "Configurações de cache e controle de acesso dos endpoints de Health Check."
+    }
+  ],
+  "properties": [
+    {
+      "name": "jakarta.profiles.active",
+      "type": "java.lang.String",
+      "description": "Lista separada por vírgula dos perfis ativos (ex: dev, prod)."
+    },
+    {
+      "name": "jakarta.datasource.url",
+      "type": "java.lang.String",
+      "description": "URL de conexão JDBC do banco de dados principal."
+    },
+    {
+      "name": "jakarta.datasource.username",
+      "type": "java.lang.String",
+      "description": "Usuário de autenticação do banco de dados principal."
+    },
+    {
+      "name": "jakarta.datasource.password",
+      "type": "java.lang.String",
+      "description": "Senha de autenticação do banco de dados principal."
+    },
+    {
+      "name": "jakarta.datasource.driver-class-name",
+      "type": "java.lang.String",
+      "description": "Nome completo da classe do driver JDBC (inferido automaticamente pela URL se omitido)."
+    },
+    {
+      "name": "jakarta.datasource.dialect",
+      "type": "java.lang.String",
+      "description": "Dialeto SQL/JPA (inferido automaticamente pela URL JDBC se omitido)."
+    },
+    {
+      "name": "jakarta.datasource.jndi-name",
+      "type": "java.lang.String",
+      "defaultValue": "java:app/jdbc/default",
+      "description": "Nome JNDI onde o DataSource será registrado."
+    },
+    {
+      "name": "jakarta.datasource.pool.min-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 5,
+      "description": "Número mínimo de conexões mantidas no pool."
+    },
+    {
+      "name": "jakarta.datasource.pool.max-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 20,
+      "description": "Número máximo de conexões simultâneas no pool."
+    },
+    {
+      "name": "jakarta.datasource.pool.idle-timeout",
+      "type": "java.lang.Long",
+      "defaultValue": 300000,
+      "description": "Tempo máximo em milissegundos que uma conexão ociosa permanece no pool."
+    },
+    {
+      "name": "jakarta.datasource.pool.connection-timeout",
+      "type": "java.lang.Long",
+      "defaultValue": 30000,
+      "description": "Tempo máximo de espera em milissegundos para obter uma conexão do pool."
+    },
+    {
+      "name": "jakarta.jpa.ddl-auto",
+      "type": "java.lang.String",
+      "defaultValue": "none",
+      "description": "Estratégia de geração de schema DDL (none, create, create-drop, drop, update, validate)."
+    },
+    {
+      "name": "jakarta.jpa.show-sql",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Habilita o log das instruções SQL geradas pelo provedor JPA."
+    },
+    {
+      "name": "jakarta.jpa.jta.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Define se a unidade de persistência utilizará transações gerenciadas via JTA."
+    },
+    {
+      "name": "jakarta.flyway.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Habilita a execução automática do Flyway quando detectado no classpath."
+    },
+    {
+      "name": "jakarta.flyway.locations",
+      "type": "java.lang.String",
+      "defaultValue": "classpath:db/migration",
+      "description": "Caminho dos scripts SQL de migration do Flyway."
+    },
+    {
+      "name": "jakarta.liquibase.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Habilita a execução automática do Liquibase quando detectado no classpath."
+    },
+    {
+      "name": "jakarta.liquibase.change-log",
+      "type": "java.lang.String",
+      "defaultValue": "db/changelog/db.changelog-master.yaml",
+      "description": "Arquivo master changelog do Liquibase."
+    },
+    {
+      "name": "jakarta.threads.virtual.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Ativa o uso de Virtual Threads (Java 21+) no executor gerenciado e pools."
+    },
+    {
+      "name": "jakarta.security.oauth2.issuer-uri",
+      "type": "java.lang.String",
+      "description": "URI do emissor (issuer) OAuth2 / OIDC para validação de tokens Bearer JWT ou fluxo de login."
+    },
+    {
+      "name": "jakarta.security.oauth2.client-id",
+      "type": "java.lang.String",
+      "description": "Identificador do cliente (aud/azp) esperado nos tokens JWT ou fluxo OIDC."
+    },
+    {
+      "name": "jakarta.security.oauth2.client-secret",
+      "type": "java.lang.String",
+      "description": "Segredo do cliente OIDC para autenticação web com redirecionamento."
+    },
+    {
+      "name": "jakarta.security.oauth2.redirect-uri",
+      "type": "java.lang.String",
+      "description": "URI de callback após autenticação bem-sucedida no provedor OIDC."
+    },
+    {
+      "name": "jakarta.faces.project-stage",
+      "type": "java.lang.String",
+      "defaultValue": "Production",
+      "description": "Estágio de execução do Jakarta Faces (Production, Development, UnitTest, SystemTest)."
+    },
+    {
+      "name": "jakarta.faces.state-saving-method",
+      "type": "java.lang.String",
+      "defaultValue": "server",
+      "description": "Onde o estado da árvore de componentes Faces é armazenado (server ou client)."
+    },
+    {
+      "name": "jakarta.faces.facelets-skip-comments",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Remove comentários XML/HTML durante a renderização de páginas Facelets."
+    },
+    {
+      "name": "jakarta.faces.facelets-refresh-period",
+      "type": "java.lang.Integer",
+      "defaultValue": 2,
+      "description": "Intervalo em segundos para verificação de alterações em templates Facelets."
+    },
+    {
+      "name": "jakarta.faces.default-suffix",
+      "type": "java.lang.String",
+      "defaultValue": ".xhtml",
+      "description": "Extensão padrão dos arquivos de view Facelets."
+    },
+    {
+      "name": "jakarta.faces.interpret-empty-string-submitted-values-as-null",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Converte strings vazias submetidas em formulários para null."
+    },
+    {
+      "name": "jakarta.faces.datetimeconverter-default-timezone-is-system-timezone",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Usa o fuso horário padrão da JVM no f:convertDateTime em vez de UTC."
+    },
+    {
+      "name": "jakarta.faces.partial-state-saving",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Habilita o salvamento parcial de estado (PSS) para reduzir consumo de memória."
+    },
+    {
+      "name": "jakarta.faces.validate-empty-fields",
+      "type": "java.lang.String",
+      "defaultValue": "auto",
+      "description": "Define se campos vazios devem passar pela validação Bean Validation (auto, true, false)."
+    },
+    {
+      "name": "jakarta.faces.validator.disable-default-bean-validator",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Desativa o Bean Validator padrão do Jakarta Faces."
+    },
+    {
+      "name": "jakarta.faces.validator.enable-validate-whole-bean",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Habilita validação em nível de classe (<f:validateWholeBean>) no Faces 4.1."
+    },
+    {
+      "name": "jakarta.faces.welcome-files",
+      "type": "java.lang.String",
+      "defaultValue": "index.xhtml",
+      "description": "Lista separada por vírgula de páginas iniciais para aplicações Jakarta Faces."
+    },
+    {
+      "name": "jakarta.i18n.basename",
+      "type": "java.lang.String",
+      "defaultValue": "messages",
+      "description": "Nome base dos arquivos ResourceBundle (.properties) carregados em UTF-8."
+    },
+    {
+      "name": "jakarta.i18n.bundle-var",
+      "type": "java.lang.String",
+      "defaultValue": "msg",
+      "description": "Nome da variável exposta no Expression Language (#{msg}) nas views Jakarta Faces."
+    },
+    {
+      "name": "jakarta.i18n.default-locale",
+      "type": "java.lang.String",
+      "description": "Locale padrão utilizado quando a requisição não especifica um idioma suportado (ex: pt-BR)."
+    },
+    {
+      "name": "jakarta.i18n.supported-locales",
+      "type": "java.lang.String",
+      "description": "Lista separada por vírgula dos locales suportados pela aplicação (ex: pt-BR,en-US,es)."
+    },
+    {
+      "name": "jakarta.rest.problem-details.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Habilita o ExceptionMapper global retornando application/problem+json (RFC 9457)."
+    },
+    {
+      "name": "jakarta.rest.problem-details.include-exception-details",
+      "type": "java.lang.Boolean",
+      "description": "Exibe detalhes internos da exceção no campo detail (padrão: true em dev/test, false em prod)."
+    },
+    {
+      "name": "jakarta.rest.problem-details.base-type-uri",
+      "type": "java.lang.String",
+      "defaultValue": "about:blank",
+      "description": "URI base para documentação dos tipos de erro no campo type da RFC 9457."
+    },
+    {
+      "name": "jakarta.security.fail-on-unconfigured-roles",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Bloqueia a inicialização se houver classes com @RolesAllowed/@DeclareRoles sem OAuth2/OIDC configurado."
+    },
+    {
+      "name": "jakarta.security.headers.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Habilita a injeção automática de cabeçalhos de segurança HTTP (nosniff, X-Frame-Options, Referrer-Policy, HSTS)."
+    },
+    {
+      "name": "jakarta.security.headers.frame-options",
+      "type": "java.lang.String",
+      "defaultValue": "SAMEORIGIN",
+      "description": "Valor do cabeçalho X-Frame-Options (SAMEORIGIN, DENY ou disabled)."
+    },
+    {
+      "name": "jakarta.security.headers.referrer-policy",
+      "type": "java.lang.String",
+      "defaultValue": "strict-origin-when-cross-origin",
+      "description": "Política enviada no cabeçalho Referrer-Policy."
+    },
+    {
+      "name": "jakarta.security.headers.content-security-policy",
+      "type": "java.lang.String",
+      "description": "Política Content-Security-Policy (CSP) customizada."
+    },
+    {
+      "name": "jakarta.security.headers.hsts-enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Envia Strict-Transport-Security quando a requisição ocorrer via HTTPS."
+    },
+    {
+      "name": "jakarta.server.forward-headers-strategy",
+      "type": "java.lang.String",
+      "defaultValue": "none",
+      "description": "Estratégia de confiança para cabeçalhos de reverse proxy X-Forwarded-* (none, native, framework)."
+    },
+    {
+      "name": "jakarta.jpa.allow-destructive-ddl-in-prod",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Permite explicitamente valores destrutivos de jakarta.jpa.ddl-auto quando o perfil prod está ativo."
+    },
+    {
+      "name": "jakarta.faces.state-encryption-key",
+      "type": "java.lang.String",
+      "description": "Chave de criptografia obrigatória para estado client-side no Jakarta Faces em produção."
+    },
+    {
+      "name": "jakarta.health.cache-ttl",
+      "type": "java.lang.String",
+      "defaultValue": "5s",
+      "description": "Tempo de cache dos resultados de readiness check dos DataSources (ex: 5s, 2000ms)."
+    },
+    {
+      "name": "jakarta.health.security.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Restringe acesso externo aos endpoints /health/* (padrão: true em prod ou quando roles estão configuradas)."
+    },
+    {
+      "name": "jakarta.health.security.roles",
+      "type": "java.lang.String",
+      "description": "Lista separada por vírgula de roles autorizadas a consultar /health/live e /health/ready."
+    },
+    {
+      "name": "jakarta.faces.resource-excludes",
+      "type": "java.lang.String",
+      "defaultValue": ".class .jsp .jspx .properties .yaml .yml .xml .sql",
+      "description": "Lista separada por espaços de extensões de arquivo bloqueadas na pasta de recursos do Jakarta Faces."
+    }
+  ]
+}

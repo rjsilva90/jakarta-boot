@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://apache.org"
+    xmlns:xsi="http://w3.org"
+    xsi:schemaLocation="http://apache.org https://apache.org">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.github.jakartaboot</groupId>
+    <artifactId>jakarta-boot-parent</artifactId>
+    <version>1.4.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>Jakarta Boot Parent</name>
+    <description>Biblioteca leve e opinionated para simplificar configurações em projetos Jakarta EE
+        11</description>
+    <url>https://github.com/rjsilva90/jakarta-boot</url>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://apache.org</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <modules>
+        <module>jakarta-boot-api</module>
+        <module>jakarta-boot-core</module>
+        <module>jakarta-boot-server-adapters</module>
+        <module>jakarta-boot-starter-web</module>
+        <module>jakarta-boot-starter-tomcat</module>
+        <module>jakarta-boot-starter-faces</module>
+        <module>jakarta-boot-starter-faces-tomcat</module>
+        <module>jakarta-boot-maven-plugin</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+
+        <!-- Versões Principais (Escopo RNF02) -->
+        <jakarta.ee.version>11.0.0</jakarta.ee.version>
+        <jakarta.faces.api.version>4.1.2</jakarta.faces.api.version>
+        <maven.plugin.api.version>3.9.9</maven.plugin.api.version>
+        <maven.plugin.annotations.version>3.15.1</maven.plugin.annotations.version>
+
+        <!-- Implementações para Tomcat Starter (RF02 & RF10) -->
+        <weld.version>6.0.0.Final</weld.version>
+        <hibernate.version>7.0.0.Beta3</hibernate.version>
+        <narayana.version>7.1.0.Final</narayana.version>
+        <hikaricp.version>6.2.1</hikaricp.version>
+        <mojarra.version>4.1.2</mojarra.version>
+        <expressly.version>6.0.0</expressly.version>
+
+        <!-- Testes -->
+        <junit.version>5.11.4</junit.version>
+        <assertj.version>3.27.2</assertj.version>
+        <mockito.version>5.15.2</mockito.version>
+        <jacoco.version>0.8.12</jacoco.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Jakarta EE 11 Platform API -->
+            <dependency>
+                <groupId>jakarta.platform</groupId>
+                <artifactId>jakarta.jakartaee-api</artifactId>
+                <version>${jakarta.ee.version}</version>
+                <scope>compile</scope>
+            </dependency>
+
+            <!-- Jakarta Faces 4.1 API -->
+            <dependency>
+                <groupId>jakarta.faces</groupId>
+                <artifactId>jakarta.faces-api</artifactId>
+                <version>${jakarta.faces.api.version}</version>
+                <scope>compile</scope>
+            </dependency>
+
+            <!-- Módulos Internos -->
+            <dependency>
+                <groupId>io.github.jakartaboot</groupId>
+                <artifactId>jakarta-boot-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.jakartaboot</groupId>
+                <artifactId>jakarta-boot-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.jakartaboot</groupId>
+                <artifactId>jakarta-boot-server-adapters</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.jakartaboot</groupId>
+                <artifactId>jakarta-boot-starter-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.jakartaboot</groupId>
+                <artifactId>jakarta-boot-starter-tomcat</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- Testes -->
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-core</artifactId>
+                <version>${assertj.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-core</artifactId>
+                <version>${mockito.version}</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                    <configuration>
+                        <release>${maven.compiler.release}</release>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>${jacoco.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

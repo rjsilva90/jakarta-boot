@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-fragment xmlns="https://jakarta.ee"
+              xmlns:xsi="http://w3.org"
+              xsi:schemaLocation="https://jakarta.ee https://jakarta.ee"
+              version="6.0">
+    <name>jakarta_boot_faces_tomcat</name>
+    <welcome-file-list>
+        <welcome-file>index.xhtml</welcome-file>
+    </welcome-file-list>
+</web-fragment>

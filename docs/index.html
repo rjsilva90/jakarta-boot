@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jakarta Boot Initializr</title>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-hover: #334155;
+            --border: #334155;
+            --primary: #f97316;
+            --primary-hover: #ea580c;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        [data-theme="light"] {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-hover: #e2e8f0;
+            --border: #cbd5e1;
+            --primary: #ea580c;
+            --primary-hover: #c2410c;
+            --text: #0f172a;
+            --text-muted: #475569;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        header h1 {
+            font-size: 1.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        header span.tag {
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.72rem;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .icon-btn {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .icon-btn:hover { border-color: var(--primary); }
+        .container {
+            max-width: 1220px;
+            margin: 1.8rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 880px) {
+            .container { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.6rem;
+            margin-bottom: 1.2rem;
+            gap: 1rem;
+        }
+        .panel-header h2 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+        .form-group { margin-bottom: 1.05rem; }
+        .form-group label {
+            display: block;
+            font-size: 0.83rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text-muted);
+        }
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .radio-pill input { display: none; }
+        .radio-pill label {
+            display: inline-block;
+            padding: 0.4rem 0.85rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            color: var(--text);
+            margin: 0;
+            transition: 0.15s;
+        }
+        .radio-pill input:checked + label {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            font-weight: 700;
+        }
+        input[type="text"], input[type="search"] {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.88rem;
+        }
+        input[type="text"]:focus, input[type="search"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .search-box {
+            max-width: 240px;
+            padding: 0.38rem 0.65rem !important;
+            font-size: 0.82rem !important;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+        .dep-category { margin-bottom: 1.15rem; }
+        .dep-category h3 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+            margin-bottom: 0.45rem;
+        }
+        .dep-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            padding: 0.6rem 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 0.45rem;
+            background: var(--bg);
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .dep-item:hover { border-color: var(--primary); }
+        .dep-item input { margin-top: 0.25rem; accent-color: var(--primary); }
+        .dep-info strong { display: block; font-size: 0.88rem; }
+        .dep-info span { font-size: 0.79rem; color: var(--text-muted); }
+        .actions {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        button.action-btn {
+            padding: 0.75rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            flex: 2;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary {
+            background: var(--surface-hover);
+            color: var(--text);
+            flex: 1;
+        }
+        .btn-secondary:hover { opacity: 0.9; }
+        dialog {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            width: 92%;
+            max-width: 820px;
+            margin: auto;
+            padding: 1.5rem;
+        }
+        dialog::backdrop { background: rgba(0,0,0,0.7); }
+        pre {
+            background: var(--bg);
+            color: var(--text);
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.81rem;
+            max-height: 62vh;
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+        }
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--primary);
+            color: #fff;
+            padding: 0.65rem 1.1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🚀 Jakarta Boot <span class="tag">Initializr</span></h1>
+    <div class="header-controls">
+        <button class="icon-btn" onclick="copyShareUrl()" title="Copiar link com estas configurações">🔗 Compartilhar URL</button>
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()">☀️ Modo Claro</button>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Coluna Esquerda: Metadados -->
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Configuração do Projeto</h2>
+        </div>
+
+        <div class="form-group">
+            <label>Servidor Alvo (Runtime)</label>
+            <div class="radio-group">
+                <div class="radio-pill">
+                    <input type="radio" name="server" id="srv-tomcat" value="tomcat" checked onchange="syncStateToUrl()">
+                    <label for="srv-tomcat">Apache Tomcat 11+</label>
+                </div>
+                <div class="radio-pill">
+                    <input type="radio" name="server" id="srv-wildfly" value="wildfly" onchange="syncStateToUrl()">
+                    <label for="srv-wildfly">WildFly / Payara / Liberty</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Versão Jakarta Boot</label>
+                <div class="radio-group">
+                    <div class="radio-pill">
+                        <input type="radio" name="bootVersion" id="ver-14" value="1.4.0-SNAPSHOT" checked onchange="syncStateToUrl()">
+                        <label for="ver-14">1.4.0-SNAPSHOT</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Java</label>
+                <div class="radio-group">
+                    <div class="radio-pill">
+                        <input type="radio" name="javaVersion" id="java-21" value="21" checked onchange="syncStateToUrl()">
+                        <label for="java-21">21 LTS</label>
+                    </div>
+                    <div class="radio-pill">
+                        <input type="radio" name="javaVersion" id="java-25" value="25" onchange="syncStateToUrl()">
+                        <label for="java-25">25</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="groupId">Group</label>
+                <input type="text" id="groupId" value="com.exemplo" oninput="syncPackage(); syncStateToUrl();">
+            </div>
+            <div class="form-group">
+                <label for="artifactId">Artifact</label>
+                <input type="text" id="artifactId" value="demo" oninput="syncPackage(); syncStateToUrl();">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="packageName">Package Name</label>
+            <input type="text" id="packageName" value="com.exemplo.demo" oninput="syncStateToUrl()">
+        </div>
+
+        <div class="form-group">
+            <label>Recursos Nativos</label>
+            <div class="radio-group">
+                <div class="radio-pill">
+                    <input type="checkbox" id="opt-vthreads" checked onchange="syncStateToUrl()">
+                    <label for="opt-vthreads">Virtual Threads (Loom)</label>
+                </div>
+                <div class="radio-pill">
+                    <input type="checkbox" id="opt-multids" onchange="syncStateToUrl()">
+                    <label for="opt-multids">Multi-DataSource</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="action-btn btn-primary" onclick="generateZip()">⬇ GERAR PROJETO (.ZIP)</button>
+            <button class="action-btn btn-secondary" onclick="previewFiles()">👁 Explorar Arquivos</button>
+        </div>
+    </div>
+
+    <!-- Coluna Direita: Dependências -->
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Dependências & Módulos</h2>
+            <input type="search" id="depSearch" class="search-box" placeholder="🔍 Filtrar módulos..." oninput="filterDependencies()">
+        </div>
+        <div id="dependenciesContainer"></div>
+    </div>
+</div>
+
+<!-- Modal Preview -->
+<dialog id="previewDialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <div class="radio-group">
+            <div class="radio-pill">
+                <input type="radio" name="previewTab" id="tab-pom" value="pom" checked onchange="updatePreviewTab()">
+                <label for="tab-pom">pom.xml</label>
+            </div>
+            <div class="radio-pill">
+                <input type="radio" name="previewTab" id="tab-props" value="props" onchange="updatePreviewTab()">
+                <label for="tab-props">application.properties</label>
+            </div>
+            <div class="radio-pill">
+                <input type="radio" name="previewTab" id="tab-gitignore" value="gitignore" onchange="updatePreviewTab()">
+                <label for="tab-gitignore">.gitignore</label>
+            </div>
+        </div>
+        <button class="icon-btn" onclick="document.getElementById('previewDialog').close()">✕ Fechar</button>
+    </div>
+    <pre id="previewContent"></pre>
+</dialog>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DB_IDS = ['postgresql', 'mysql', 'mariadb', 'h2'];
+const MIGRATION_IDS = ['flyway', 'liquibase'];
+
+const METADATA = {
+    dependencies: [
+        {
+            name: "Web & Interface",
+            values: [
+                {
+                    id: "faces",
+                    name: "Jakarta Faces 4.1 (Zero-XML)",
+                    description: "Views .xhtml autoconfiguradas sem web.xml ou faces-config.xml.",
+                    checked: true
+                },
+                {
+                    id: "primefaces",
+                    name: "PrimeFaces 14 (Jakarta)",
+                    description: "Biblioteca rica de componentes UI com tema Saga configurado.",
+                    checked: false
+                }
+            ]
+        },
+        {
+            name: "Bancos de Dados Open Source (Drivers JDBC)",
+            values: [
+                {
+                    id: "postgresql",
+                    name: "PostgreSQL Driver",
+                    description: "Driver JDBC oficial para PostgreSQL (porta padrão 5432).",
+                    checked: false
+                },
+                {
+                    id: "mysql",
+                    name: "MySQL Driver",
+                    description: "Driver JDBC oficial MySQL Connector/J (porta padrão 3306).",
+                    checked: false
+                },
+                {
+                    id: "mariadb",
+                    name: "MariaDB Driver",
+                    description: "Driver JDBC oficial MariaDB Connector/J (porta padrão 3306).",
+                    checked: false
+                },
+                {
+                    id: "h2",
+                    name: "H2 Database (In-Memory)",
+                    description: "Banco leve em memória para desenvolvimento e testes rápidos.",
+                    checked: true
+                }
+            ]
+        },
+        {
+            name: "Migrations",
+            values: [
+                {
+                    id: "flyway",
+                    name: "Flyway Migration",
+                    description: "Versionamento de banco via SQL puro executado antes do JPA.",
+                    checked: true
+                },
+                {
+                    id: "liquibase",
+                    name: "Liquibase Migration",
+                    description: "Versionamento de banco via YAML/XML changelog antes do JPA.",
+                    checked: false
+                }
+            ]
+        },
+        {
+            name: "Segurança",
+            values: [
+                {
+                    id: "oidc",
+                    name: "OAuth2 / OIDC Security",
+                    description: "Validação JWT Bearer e login OIDC com trava Fail-Closed.",
+                    checked: false
+                }
+            ]
+        }
+    ]
+};
+
+// --- Toast Helper ---
+let toastTimer = null;
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+// --- Tema Claro / Escuro ---
+function initTheme() {
+    const saved = localStorage.getItem('jb-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    updateThemeButton(saved);
+}
+
+function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('jb-theme', next);
+    updateThemeButton(next);
+}
+
+function updateThemeButton(theme) {
+    document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Escuro';
+}
+
+// --- Renderização, Busca e Auto-seleção de Dependências ---
+function renderDependencies(preselectedDeps = null) {
+    const container = document.getElementById('dependenciesContainer');
+    container.innerHTML = METADATA.dependencies.map(cat => `
+        <div class="dep-category" data-category="${cat.name}">
+            <h3>${cat.name}</h3>
+            ${cat.values.map(dep => {
+                const isChecked = preselectedDeps ? preselectedDeps.includes(dep.id) : dep.checked;
+                return `
+                <label class="dep-item" for="dep-${dep.id}" data-search="${(dep.name + ' ' + dep.description + ' ' + dep.id).toLowerCase()}">
+                    <input type="checkbox" id="dep-${dep.id}" value="${dep.id}" ${isChecked ? 'checked' : ''} onchange="onDependencyChange('${dep.id}')">
+                    <div class="dep-info">
+                        <strong>${dep.name}</strong>
+                        <span>${dep.description}</span>
+                    </div>
+                </label>`;
+            }).join('')}
+        </div>
+    `).join('');
+}
+
+function onDependencyChange(changedId) {
+    const hasAnyDb = DB_IDS.some(id => document.getElementById(`dep-${id}`).checked);
+    const hasAnyMigration = MIGRATION_IDS.some(id => document.getElementById(`dep-${id}`).checked);
+
+    if (MIGRATION_IDS.includes(changedId) && document.getElementById(`dep-${changedId}`).checked && !hasAnyDb) {
+        document.getElementById('dep-h2').checked = true;
+        showToast('H2 Database adicionado automaticamente para suportar migrations.');
+    }
+
+    if (DB_IDS.includes(changedId) && !document.getElementById(`dep-${changedId}`).checked && !hasAnyDb && hasAnyMigration) {
+        document.getElementById('dep-h2').checked = true;
+        showToast('H2 Database mantido como fallback para as migrations ativas.');
+    }
+
+    syncStateToUrl();
+}
+
+function filterDependencies() {
+    const term = document.getElementById('depSearch').value.trim().toLowerCase();
+    document.querySelectorAll('.dep-category').forEach(cat => {
+        let visibleCount = 0;
+        cat.querySelectorAll('.dep-item').forEach(item => {
+            const match = item.getAttribute('data-search').includes(term);
+            item.style.display = match ? 'flex' : 'none';
+            if (match) visibleCount++;
+        });
+        cat.style.display = visibleCount > 0 ? 'block' : 'none';
+    });
+}
+
+// --- Sincronização com URL ---
+function syncStateToUrl() {
+    const cfg = getConfig();
+    const params = new URLSearchParams();
+    params.set('server', cfg.server);
+    params.set('java', cfg.javaVersion);
+    params.set('group', cfg.groupId);
+    params.set('artifact', cfg.artifactId);
+    params.set('pkg', cfg.packageName);
+    params.set('vthreads', cfg.virtualThreads ? '1' : '0');
+    params.set('multids', cfg.multiDs ? '1' : '0');
+    params.set('deps', cfg.deps.join(','));
+
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState({}, '', newUrl);
+}
+
+function loadStateFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.toString()) {
+        renderDependencies();
+        syncStateToUrl();
+        return;
+    }
+
+    const srv = params.get('server');
+    if (srv && document.getElementById(`srv-${srv}`)) {
+        document.getElementById(`srv-${srv}`).checked = true;
+    }
+
+    const java = params.get('java');
+    if (java && document.getElementById(`java-${java}`)) {
+        document.getElementById(`java-${java}`).checked = true;
+    }
+
+    if (params.has('group')) document.getElementById('groupId').value = params.get('group');
+    if (params.has('artifact')) document.getElementById('artifactId').value = params.get('artifact');
+    if (params.has('pkg')) document.getElementById('packageName').value = params.get('pkg');
+    if (params.has('vthreads')) document.getElementById('opt-vthreads').checked = params.get('vthreads') === '1';
+    if (params.has('multids')) document.getElementById('opt-multids').checked = params.get('multids') === '1';
+
+    const depsParam = params.get('deps');
+    let depsList = depsParam !== null ? depsParam.split(',').filter(Boolean) : null;
+
+    if (depsList) {
+        const hasMigration = MIGRATION_IDS.some(m => depsList.includes(m));
+        const hasDb = DB_IDS.some(db => depsList.includes(db));
+        if (hasMigration && !hasDb) {
+            depsList.push('h2');
+        }
+    }
+
+    renderDependencies(depsList);
+    syncStateToUrl();
+}
+
+function copyShareUrl() {
+    syncStateToUrl();
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        showToast('Link copiado para a área de transferência!');
+    });
+}
+
+function syncPackage() {
+    const g = document.getElementById('groupId').value.trim().replace(/[^a-zA-Z0-9.]/g, '');
+    const a = document.getElementById('artifactId').value.trim().replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    document.getElementById('packageName').value = `${g}.${a}`;
+}
+
+function getConfig() {
+    const selectedDeps = Array.from(document.querySelectorAll('#dependenciesContainer input:checked')).map(el => el.value);
+    return {
+        server: document.querySelector('input[name="server"]:checked').value,
+        bootVersion: document.querySelector('input[name="bootVersion"]:checked').value,
+        javaVersion: document.querySelector('input[name="javaVersion"]:checked').value,
+        groupId: document.getElementById('groupId').value.trim() || 'com.exemplo',
+        artifactId: document.getElementById('artifactId').value.trim() || 'demo',
+        packageName: document.getElementById('packageName').value.trim() || 'com.exemplo.demo',
+        virtualThreads: document.getElementById('opt-vthreads').checked,
+        multiDs: document.getElementById('opt-multids').checked,
+        deps: selectedDeps
+    };
+}
+
+// --- Geradores de Arquivos ---
+function buildGitignore() {
+    return `# Compiled class files
+*.class
+
+# Log files
+*.log
+
+# Package Files
+*.jar
+*.war
+*.ear
+*.zip
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Eclipse / NetBeans / VS Code
+.classpath
+.project
+.settings/
+.metadata
+bin/
+tmp/
+nbproject/
+.vscode/
+
+# Bancos locais & OS
+*.db
+*.mv.db
+*.trace.db
+.DS_Store
+Thumbs.db
+`;
+}
+
+function buildPomXml(cfg) {
+    const hasFaces = cfg.deps.includes('faces');
+    const isTomcat = cfg.server === 'tomcat';
+
+    let starterArtifact = 'jakarta-boot-starter-web';
+    if (hasFaces && isTomcat) starterArtifact = 'jakarta-boot-starter-faces-tomcat';
+    else if (hasFaces && !isTomcat) starterArtifact = 'jakarta-boot-starter-faces';
+    else if (!hasFaces && isTomcat) starterArtifact = 'jakarta-boot-starter-tomcat';
+
+    let extraDeps = '';
+
+    if (cfg.deps.includes('primefaces')) {
+        extraDeps += `
+        <dependency>
+            <groupId>org.primefaces</groupId>
+            <artifactId>primefaces</artifactId>
+            <version>14.0.12</version>
+            <classifier>jakarta</classifier>
+        </dependency>`;
+    }
+
+    if (cfg.deps.includes('flyway')) {
+        extraDeps += `
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+            <version>11.3.0</version>
+        </dependency>`;
+        if (cfg.deps.includes('postgresql')) {
+            extraDeps += `
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <version>11.3.0</version>
+        </dependency>`;
+        }
+        if (cfg.deps.includes('mysql') || cfg.deps.includes('mariadb')) {
+            extraDeps += `
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+            <version>11.3.0</version>
+        </dependency>`;
+        }
+    }
+
+    if (cfg.deps.includes('liquibase')) {
+        extraDeps += `
+        <dependency>
+            <groupId>org.liquibase</groupId>
+            <artifactId>liquibase-core</artifactId>
+            <version>4.31.1</version>
+        </dependency>`;
+    }
+
+    const hasAnyDb = DB_IDS.some(db => cfg.deps.includes(db));
+    const needsFallbackH2 = !hasAnyDb && (cfg.deps.includes('flyway') || cfg.deps.includes('liquibase') || cfg.multiDs);
+
+    if (cfg.deps.includes('postgresql')) {
+        extraDeps += `
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.5</version>
+            <scope>runtime</scope>
+        </dependency>`;
+    }
+    if (cfg.deps.includes('mysql')) {
+        extraDeps += `
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.2.0</version>
+            <scope>runtime</scope>
+        </dependency>`;
+    }
+    if (cfg.deps.includes('mariadb')) {
+        extraDeps += `
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <version>3.5.2</version>
+            <scope>runtime</scope>
+        </dependency>`;
+    }
+    if (cfg.deps.includes('h2') || needsFallbackH2) {
+        extraDeps += `
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.3.232</version>
+            <scope>runtime</scope>
+        </dependency>`;
+    }
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://apache.org"
+         xmlns:xsi="http://w3.org"
+         xsi:schemaLocation="http://apache.org https://apache.org">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>${cfg.groupId}</groupId>
+    <artifactId>${cfg.artifactId}</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>war</packaging>
+
+    <properties>
+        <maven.compiler.source>${cfg.javaVersion}</maven.compiler.source>
+        <maven.compiler.target>${cfg.javaVersion}</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <jakarta-boot.version>${cfg.bootVersion}</jakarta-boot.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.jakartaboot</groupId>
+            <artifactId>${starterArtifact}</artifactId>
+            <version>\${jakarta-boot.version}</version>
+        </dependency>${extraDeps}
+    </dependencies>
+
+    <build>
+        <finalName>app</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>io.github.jakartaboot</groupId>
+                <artifactId>jakarta-boot-maven-plugin</artifactId>
+                <version>\${jakarta-boot.version}</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>`;
+}
+
+function getDatabasePreset(cfg) {
+    if (cfg.deps.includes('postgresql')) {
+        return {
+            url: `jdbc:postgresql://localhost:5432/${cfg.artifactId}`,
+            auditUrl: `jdbc:postgresql://localhost:5432/${cfg.artifactId}_audit`,
+            user: 'postgres',
+            pass: '${DB_PASSWORD:123456}',
+            auditPass: '${AUDIT_PASSWORD:123456}'
+        };
+    }
+    if (cfg.deps.includes('mysql')) {
+        return {
+            url: `jdbc:mysql://localhost:3306/${cfg.artifactId}`,
+            auditUrl: `jdbc:mysql://localhost:3306/${cfg.artifactId}_audit`,
+            user: 'root',
+            pass: '${DB_PASSWORD:123456}',
+            auditPass: '${AUDIT_PASSWORD:123456}'
+        };
+    }
+    if (cfg.deps.includes('mariadb')) {
+        return {
+            url: `jdbc:mariadb://localhost:3306/${cfg.artifactId}`,
+            auditUrl: `jdbc:mariadb://localhost:3306/${cfg.artifactId}_audit`,
+            user: 'root',
+            pass: '${DB_PASSWORD:123456}',
+            auditPass: '${AUDIT_PASSWORD:123456}'
+        };
+    }
+    return {
+        url: `jdbc:h2:mem:${cfg.artifactId};DB_CLOSE_DELAY=-1`,
+        auditUrl: `jdbc:h2:mem:${cfg.artifactId}_audit;DB_CLOSE_DELAY=-1`,
+        user: 'sa',
+        pass: '',
+        auditPass: ''
+    };
+}
+
+function buildApplicationProperties(cfg) {
+    const db = getDatabasePreset(cfg);
+    const hasMigration = cfg.deps.includes('flyway') || cfg.deps.includes('liquibase');
+
+    let props = `jakarta.profiles.active=dev\n\n# DataSource Principal (Driver e Dialeto inferidos pela URL)\n`;
+    props += `jakarta.datasource.url=${db.url}\n`;
+    props += `jakarta.datasource.username=${db.user}\n`;
+    props += `jakarta.datasource.password=${db.pass}\n`;
+    props += `jakarta.datasource.pool.max-size=20\n`;
+
+    if (cfg.multiDs) {
+        props += `\n# DataSource Secundário (Multi-DataSource)\n`;
+        props += `jakarta.datasource.auditoria.url=${db.auditUrl}\n`;
+        props += `jakarta.datasource.auditoria.username=${db.user}\n`;
+        props += `jakarta.datasource.auditoria.password=${db.auditPass}\n`;
+    }
+
+    if (cfg.deps.includes('flyway')) {
+        props += `\n# Flyway Migrations\njakarta.flyway.enabled=true\njakarta.flyway.locations=classpath:db/migration\n`;
+    }
+    if (cfg.deps.includes('liquibase')) {
+        props += `\n# Liquibase Migrations\njakarta.liquibase.enabled=true\njakarta.liquibase.change-log=db/changelog/db.changelog-master.yaml\n`;
+    }
+
+    props += `\n# JPA & Runtime\n`;
+    props += `jakarta.jpa.ddl-auto=${hasMigration ? 'validate' : 'update'}\n`;
+    props += `jakarta.jpa.show-sql=true\n`;
+    if (cfg.virtualThreads) {
+        props += `jakarta.threads.virtual.enabled=true\n`;
+    }
+
+    if (cfg.deps.includes('faces')) {
+        props += `\n# Jakarta Faces 4.1 Zero-XML\n`;
+        props += `jakarta.faces.project-stage=Development\n`;
+        props += `jakarta.faces.state-saving-method=server\n`;
+        props += `jakarta.faces.welcome-files=index.xhtml\n`;
+        if (cfg.deps.includes('primefaces')) {
+            props += `jakarta.servlet.context-params.primefaces.THEME=saga\n`;
+        }
+    }
+
+    if (cfg.deps.includes('oidc')) {
+        props += `\n# Segurança OAuth2 / OIDC\n`;
+        props += `jakarta.security.oauth2.issuer-uri=https://seu-idp.com`;
+        props += `jakarta.security.oauth2.client-id=${cfg.artifactId}\n`;
+    }
+
+    return props;
+}
+
+function previewFiles() {
+    updatePreviewTab();
+    document.getElementById('previewDialog').showModal();
+}
+
+function updatePreviewTab() {
+    const cfg = getConfig();
+    const tab = document.querySelector('input[name="previewTab"]:checked').value;
+    if (tab === 'pom') {
+        document.getElementById('previewContent').textContent = buildPomXml(cfg);
+    } else if (tab === 'props') {
+        document.getElementById('previewContent').textContent = buildApplicationProperties(cfg);
+    } else {
+        document.getElementById('previewContent').textContent = buildGitignore();
+    }
+}
+
+async function generateZip() {
+    const cfg = getConfig();
+    const zip = new JSZip();
+    const root = zip.folder(cfg.artifactId);
+    const pkgPath = cfg.packageName.replace(/\./g, '/');
+
+    root.file('.gitignore', buildGitignore());
+    root.file('pom.xml', buildPomXml(cfg));
+    root.file('src/main/resources/application.properties', buildApplicationProperties(cfg));
+
+    const runCmd = cfg.server === 'tomcat'
+        ? 'mvn package jakarta-boot:run -Dserver=tomcat'
+        : 'mvn package jakarta-boot:run -Dserver=wildfly -DserverHome=/opt/wildfly';
+
+    root.file('README.md', `# ${cfg.artifactId}\n\nProjeto gerado com **Jakarta Boot ${cfg.bootVersion}**.\n\n## Executar em modo desenvolvimento\n\`\`\`bash\n${runCmd}\n\`\`\`\n`);
+
+    root.file(`src/main/java/${pkgPath}/model/Item.java`, `package ${cfg.packageName}.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import java.io.Serializable;
+
+@Entity
+@Table(name = "item")
+public class Item implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = "O nome é obrigatório.")
+    @Column(nullable = false)
+    private String nome;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+}
+`);
+
+    root.file(`src/main/java/${pkgPath}/repository/ItemRepository.java`, `package ${cfg.packageName}.repository;
+
+import ${cfg.packageName}.model.Item;
+import jakarta.data.repository.CrudRepository;
+import jakarta.data.repository.Repository;
+
+@Repository
+public interface ItemRepository extends CrudRepository<Item, Long> {
+}
+`);
+
+    if (cfg.multiDs) {
+        root.file(`src/main/java/${pkgPath}/model/LogAuditoria.java`, `package ${cfg.packageName}.model;
+
+import jakarta.persistence.*;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "log_auditoria")
+public class LogAuditoria implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String evento;
+    private LocalDateTime dataHora = LocalDateTime.now();
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getEvento() { return evento; }
+    public void setEvento(String evento) { this.evento = evento; }
+    public LocalDateTime getDataHora() { return dataHora; }
+    public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
+}
+`);
+        root.file(`src/main/java/${pkgPath}/repository/AuditoriaRepository.java`, `package ${cfg.packageName}.repository;
+
+import ${cfg.packageName}.model.LogAuditoria;
+import jakarta.data.repository.CrudRepository;
+import jakarta.data.repository.Repository;
+
+@Repository(dataStore = "auditoria")
+public interface AuditoriaRepository extends CrudRepository<LogAuditoria, Long> {
+}
+`);
+    }
+
+    if (cfg.deps.includes('flyway')) {
+        const isMySqlFamily = cfg.deps.includes('mysql') || cfg.deps.includes('mariadb');
+        const idCol = isMySqlFamily
+            ? 'id BIGINT AUTO_INCREMENT PRIMARY KEY'
+            : 'id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY';
+
+        root.file('src/main/resources/db/migration/V1__init.sql', `CREATE TABLE item (\n    ${idCol},\n    nome VARCHAR(120) NOT NULL\n);\n\nINSERT INTO item (nome) VALUES ('Primeiro Registro via Flyway');\n`);
+    }
+    if (cfg.deps.includes('liquibase')) {
+        root.file('src/main/resources/db/changelog/db.changelog-master.yaml', `databaseChangeLog:\n  - changeSet:\n      id: 1\n      author: jakarta-boot\n      changes:\n        - createTable:\n            tableName: item\n            columns:\n              - column:\n                  name: id\n                  type: bigint\n                  autoIncrement: true\n                  constraints:\n                    primaryKey: true\n              - column:\n                  name: nome\n                  type: varchar(120)\n                  constraints:\n                    nullable: false\n`);
+    }
+
+    if (cfg.deps.includes('faces')) {
+        root.file(`src/main/java/${pkgPath}/web/HomeBean.java`, `package ${cfg.packageName}.web;
+
+import ${cfg.packageName}.model.Item;
+import ${cfg.packageName}.repository.ItemRepository;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
+import java.io.Serializable;
+import java.util.List;
+
+@Named
+@ViewScoped
+public class HomeBean implements Serializable {
+    @Inject
+    private ItemRepository repository;
+
+    private Item novoItem = new Item();
+    private List<Item> itens;
+
+    @PostConstruct
+    public void init() {
+        this.itens = repository.findAll().toList();
+    }
+
+    @Transactional
+    public void salvar() {
+        repository.save(novoItem);
+        novoItem = new Item();
+        init();
+    }
+
+    public Item getNovoItem() { return novoItem; }
+    public List<Item> getItens() { return itens; }
+}
+`);
+        root.file('src/main/webapp/index.xhtml', `<!DOCTYPE html>
+<html xmlns="http://w3.org"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<h:head>
+    <title>${cfg.artifactId} - Jakarta Boot</title>
+</h:head>
+<h:body style="font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto;">
+    <h1>🚀 ${cfg.artifactId} (Jakarta Faces 4.1)</h1>
+    <h:form>
+        <h:inputText value="#{homeBean.novoItem.nome}" />
+        <h:commandButton value="Adicionar" action="#{homeBean.salvar}">
+            <f:ajax execute="@form" render="@form :lista" />
+        </h:commandButton>
+    </h:form>
+    <h:panelGroup id="lista" layout="block" style="margin-top: 1rem;">
+        <h:dataTable value="#{homeBean.itens}" var="i">
+            <h:column>#{i.id} - #{i.nome}</h:column>
+        </h:dataTable>
+    </h:panelGroup>
+</h:body>
+</html>
+`);
+    } else {
+        root.file(`src/main/java/${pkgPath}/rest/ItemResource.java`, `package ${cfg.packageName}.rest;
+
+import ${cfg.packageName}.model.Item;
+import ${cfg.packageName}.repository.ItemRepository;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import java.util.List;
+
+@Path("/api/itens")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class ItemResource {
+    @Inject
+    private ItemRepository repository;
+
+    @GET
+    public List<Item> listar() {
+        return repository.findAll().toList();
+    }
+
+    @POST
+    @Transactional
+    public Item criar(@Valid Item item) {
+        return repository.save(item);
+    }
+}
+`);
+    }
+
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${cfg.artifactId}.zip`;
+    link.click();
+}
+
+initTheme();
+loadStateFromUrl();
+</script>
+</body>
+</html>

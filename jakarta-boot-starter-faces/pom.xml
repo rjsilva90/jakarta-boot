@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://apache.org"
+         xmlns:xsi="http://w3.org"
+         xsi:schemaLocation="http://apache.org https://apache.org">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.jakartaboot</groupId>
+        <artifactId>jakarta-boot-parent</artifactId>
+        <version>1.4.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>jakarta-boot-starter-faces</artifactId>
+    <name>Jakarta Boot Starter Faces</name>
+    <description>Starter Zero-Config para Jakarta Faces 4.1 em servidores Jakarta EE 11 completos</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.jakartaboot</groupId>
+            <artifactId>jakarta-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.faces</groupId>
+            <artifactId>jakarta.faces-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>

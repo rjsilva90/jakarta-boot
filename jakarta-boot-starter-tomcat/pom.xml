@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://apache.org"
+         xmlns:xsi="http://w3.org"
+         xsi:schemaLocation="http://apache.org http://apache.org">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.jakartaboot</groupId>
+        <artifactId>jakarta-boot-parent</artifactId>
+        <version>1.4.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>jakarta-boot-starter-tomcat</artifactId>
+    <name>Jakarta Boot Starter Tomcat</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.jakartaboot</groupId>
+            <artifactId>jakarta-boot-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.jakartaboot</groupId>
+            <artifactId>jakarta-boot-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.jakartaboot</groupId>
+            <artifactId>jakarta-boot-server-adapters</artifactId>
+        </dependency>
+
+        <!-- CDI (Weld) -->
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>${weld.version}</version>
+        </dependency>
+
+        <!-- JPA & Jakarta Data (Hibernate ORM 7) -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+
+        <!-- JTA (Narayana) -->
+        <dependency>
+            <groupId>org.jboss.narayana.jta</groupId>
+            <artifactId>narayana-jta</artifactId>
+            <version>${narayana.version}</version>
+        </dependency>
+
+        <!-- Connection Pool -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>${hikaricp.version}</version>
+        </dependency>
+    </dependencies>
+</project>
