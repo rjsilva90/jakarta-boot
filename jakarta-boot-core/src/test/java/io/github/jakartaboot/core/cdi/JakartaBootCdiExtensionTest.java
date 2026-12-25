@@ -10,6 +10,7 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.lang.annotation.Annotation;
@@ -229,7 +230,7 @@ class JakartaBootCdiExtensionTest {
         assertThat(proxy.toString()).contains("JakartaBootRepositoryProxy");
     }
 
-        @Test
+    @Test
     @SuppressWarnings("unchecked")
     void deveExecutarCreatorsDeInfraestruturaI18nVirtualThreadsEHealth() {
         Instance<Object> lookup = mock(Instance.class);
@@ -269,7 +270,7 @@ class JakartaBootCdiExtensionTest {
         verify(metaAnnotations).addStereotype(jakarta.data.repository.Repository.class);
     }
 
-        @Test
+    @Test
     @SuppressWarnings("unchecked")
     void deveExecutarCreatorsDeI18nVirtualThreadsEHealthCheck() {
         Instance<Object> lookup = mock(Instance.class);
@@ -304,5 +305,113 @@ class JakartaBootCdiExtensionTest {
         assertThat(new JakartaBootCdiExtension.HealthCheckEvaluatorCreator().create(lookup, params)).isNotNull();
     }
 
+    @Test
+    void deveEscanearClassesDaAplicacaoNoDiscovery(@org.junit.jupiter.api.io.TempDir java.nio.file.Path tempDir)
+            throws Exception {
+        JakartaBootCdiExtension extension = new JakartaBootCdiExtension();
+        var scannedClasses = mock(jakarta.enterprise.inject.build.compatible.spi.ScannedClasses.class);
+
+        // 1. Fora do Tomcat (ex: GlassFish/WildFly/Payara): não escaneia manualmente
+        extension.scanWebappClasses(scannedClasses);
+        verifyNoInteractions(scannedClasses);
+
+        // 2. Cria uma estrutura falsa WEB-INF/classes/com/exemplo/DummyBean.class
+        java.nio.file.Path webInfClasses = tempDir.resolve("WEB-INF/classes");
+        java.nio.file.Path dummyClass = webInfClasses.resolve("com/exemplo/DummyBean.class");
+        java.nio.file.Files.createDirectories(dummyClass.getParent());
+        java.nio.file.Files.write(dummyClass, new byte[] { 0 });
+
+        String prevCatalinaHome = System.getProperty("catalina.home");
+        ClassLoader prevCl = Thread.currentThread().getContextClassLoader();
+        System.setProperty("catalina.home", "/tmp/tomcat-test");
+        try (var urlCl = new java.net.URLClassLoader(new java.net.URL[] { webInfClasses.toUri().toURL() }, prevCl)) {
+            Thread.currentThread().setContextClassLoader(urlCl);
+            extension.scanWebappClasses(scannedClasses);
+            verify(scannedClasses).add("com.exemplo.DummyBean");
+        } finally {
+            Thread.currentThread().setContextClassLoader(prevCl);
+            if (prevCatalinaHome != null) {
+                System.setProperty("catalina.home", prevCatalinaHome);
+            } else {
+                System.clearProperty("catalina.home");
+            }
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void deveRegistrarECriarBeansJtaDoNarayanaNoTomcat() {
+        JakartaBootCdiExtension extension = new JakartaBootCdiExtension();
+        var syn = mock(jakarta.enterprise.inject.build.compatible.spi.SyntheticComponents.class);
+        var builder = mock(jakarta.enterprise.inject.build.compatible.spi.SyntheticBeanBuilder.class, RETURNS_SELF);
+        when(syn.addBean(any())).thenReturn(builder);
+
+        String prevCatalinaHome = System.getProperty("catalina.home");
+        System.setProperty("catalina.home", "/tmp/tomcat-test");
+        try {
+            extension.registerTomcatJtaBeans(syn);
+
+            verify(syn).addBean(jakarta.transaction.TransactionManager.class);
+            verify(syn).addBean(jakarta.transaction.TransactionSynchronizationRegistry.class);
+
+            var tm = new JakartaBootCdiExtension.TomcatTransactionManagerCreator().create(null, null);
+            var tsr = new JakartaBootCdiExtension.TomcatTransactionSyncRegistryCreator().create(null, null);
+
+            org.assertj.core.api.Assertions.assertThat(tm).isNotNull();
+            org.assertj.core.api.Assertions.assertThat(tsr).isNotNull();
+        } finally {
+            if (prevCatalinaHome != null) {
+                System.setProperty("catalina.home", prevCatalinaHome);
+            } else {
+                System.clearProperty("catalina.home");
+            }
+        }
+    }
+
+    @Test
+    void deveCobrirCenariosDeExcecaoEOutrosServidoresNoJtaTomcat() {
+        JakartaBootCdiExtension extension = new JakartaBootCdiExtension();
+        var syn = mock(jakarta.enterprise.inject.build.compatible.spi.SyntheticComponents.class);
+
+        // 1. Cobre retorno antecipado quando não é Tomcat
+        extension.registerTomcatJtaBeans(syn);
+        verifyNoInteractions(syn);
+
+        String prevCatalinaHome = System.getProperty("catalina.home");
+        ClassLoader prevCl = Thread.currentThread().getContextClassLoader();
+        System.setProperty("catalina.home", "/tmp/tomcat-test");
+        try {
+            // 2. Simula ClassLoader sem Narayana para cobrir ClassNotFoundException e catch
+            // nos Creators
+            ClassLoader withoutNarayanaCl = new ClassLoader(prevCl) {
+                @Override
+                public Class<?> loadClass(String name) throws ClassNotFoundException {
+                    if (name.startsWith("com.arjuna.")) {
+                        throw new ClassNotFoundException(name);
+                    }
+                    return super.loadClass(name);
+                }
+            };
+            Thread.currentThread().setContextClassLoader(withoutNarayanaCl);
+
+            extension.registerTomcatJtaBeans(syn);
+            verifyNoInteractions(syn);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(
+                    () -> new JakartaBootCdiExtension.TomcatTransactionManagerCreator().create(null, null))
+                    .isInstanceOf(IllegalStateException.class);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(
+                    () -> new JakartaBootCdiExtension.TomcatTransactionSyncRegistryCreator().create(null, null))
+                    .isInstanceOf(IllegalStateException.class);
+        } finally {
+            Thread.currentThread().setContextClassLoader(prevCl);
+            if (prevCatalinaHome != null) {
+                System.setProperty("catalina.home", prevCatalinaHome);
+            } else {
+                System.clearProperty("catalina.home");
+            }
+        }
+    }
 
 }

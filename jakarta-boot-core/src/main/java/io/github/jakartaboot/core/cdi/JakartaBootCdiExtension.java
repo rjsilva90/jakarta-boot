@@ -23,6 +23,7 @@ import jakarta.enterprise.inject.build.compatible.spi.Discovery;
 import jakarta.enterprise.inject.build.compatible.spi.Enhancement;
 import jakarta.enterprise.inject.build.compatible.spi.MetaAnnotations;
 import jakarta.enterprise.inject.build.compatible.spi.Parameters;
+import jakarta.enterprise.inject.build.compatible.spi.ScannedClasses;
 import jakarta.enterprise.inject.build.compatible.spi.Synthesis;
 import jakarta.enterprise.inject.build.compatible.spi.SyntheticBeanCreator;
 import jakarta.enterprise.inject.build.compatible.spi.SyntheticBeanDisposer;
@@ -36,8 +37,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
 import javax.sql.DataSource;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.List;
+import java.util.stream.Stream;
+import java.net.URL;
+import java.nio.file.Path;
 
 public class JakartaBootCdiExtension implements BuildCompatibleExtension {
 
@@ -61,6 +70,51 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
     @Discovery
     public void registerRepositoryStereotype(MetaAnnotations metaAnnotations) {
         metaAnnotations.addStereotype(Repository.class);
+    }
+
+        @Discovery
+    public void scanWebappClasses(ScannedClasses scan) {
+        if (new io.github.jakartaboot.core.runtime.RuntimeDetector().detect() != io.github.jakartaboot.api.ServerType.TOMCAT) {
+            return;
+        }
+        scanWebInfClassesIfPresent(scan);
+    }
+
+    private void scanWebInfClassesIfPresent(ScannedClasses scan) {
+        ClassLoader cl = Thread.currentThread().getContextClassLoader();
+        if (cl == null) {
+            return;
+        }
+        try {
+            // Localiza a raiz de WEB-INF/classes (no Tomcat, o WebappClassLoader expõe URLs
+            // file:/.../WEB-INF/classes/)
+            Enumeration<URL> roots = cl.getResources("");
+            while (roots.hasMoreElements()) {
+                URL rootUrl = roots.nextElement();
+                if ("file".equalsIgnoreCase(rootUrl.getProtocol())) {
+                    Path rootPath = Paths.get(rootUrl.toURI());
+                    String normalized = rootPath.toString().replace('\\', '/');
+                    // Garante que estamos escaneando apenas o diretório de classes da aplicação
+                    // (WEB-INF/classes ou target/classes)
+                    if (normalized.endsWith("/WEB-INF/classes") || normalized.endsWith("/target/classes")) {
+                        try (Stream<Path> walk = Files.walk(rootPath)) {
+                            walk.filter(
+                                    p -> p.toString().endsWith(".class") && !p.getFileName().toString().contains("$"))
+                                    .forEach(classFile -> {
+                                        String relative = rootPath.relativize(classFile).toString();
+                                        String className = relative
+                                                .substring(0, relative.length() - 6)
+                                                .replace(File.separatorChar, '.');
+                                        scan.add(className);
+                                    });
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Em servidores Full Profile (WildFly/Payara/Liberty), o container já escaneia
+            // WEB-INF/classes nativamente
+        }
     }
 
     @Enhancement(types = jakarta.data.repository.DataRepository.class, withSubtypes = true, withAnnotations = Repository.class)
@@ -319,6 +373,71 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
                 return io.github.jakartaboot.core.data.JakartaDataRepositoryProxyFactory.createProxy(repoInterface, em);
             } catch (ClassNotFoundException e) {
                 throw new IllegalStateException("Interface @Repository não encontrada: " + repoClassName, e);
+            }
+        }
+    }
+
+    @jakarta.enterprise.inject.build.compatible.spi.Synthesis
+    public void registerTomcatJtaBeans(jakarta.enterprise.inject.build.compatible.spi.SyntheticComponents syn) {
+        if (new io.github.jakartaboot.core.runtime.RuntimeDetector()
+                .detect() != io.github.jakartaboot.api.ServerType.TOMCAT) {
+            return;
+        }
+        try {
+            ClassLoader cl = Thread.currentThread().getContextClassLoader();
+            Class.forName("com.arjuna.ats.jta.TransactionManager", false, cl);
+
+            syn.addBean(jakarta.transaction.TransactionManager.class)
+                    .type(jakarta.transaction.TransactionManager.class)
+                    .scope(jakarta.enterprise.context.ApplicationScoped.class)
+                    .alternative(true)
+                    .priority(jakarta.interceptor.Interceptor.Priority.APPLICATION + 100)
+                    .createWith(TomcatTransactionManagerCreator.class);
+
+            syn.addBean(jakarta.transaction.TransactionSynchronizationRegistry.class)
+                    .type(jakarta.transaction.TransactionSynchronizationRegistry.class)
+                    .scope(jakarta.enterprise.context.ApplicationScoped.class)
+                    .alternative(true)
+                    .priority(jakarta.interceptor.Interceptor.Priority.APPLICATION + 100)
+                    .createWith(TomcatTransactionSyncRegistryCreator.class);
+        } catch (ClassNotFoundException ignored) {
+            // Narayana não está no classpath
+        }
+    }
+
+    public static class TomcatTransactionManagerCreator
+            implements
+            jakarta.enterprise.inject.build.compatible.spi.SyntheticBeanCreator<jakarta.transaction.TransactionManager> {
+        @Override
+        public jakarta.transaction.TransactionManager create(
+                jakarta.enterprise.inject.Instance<Object> lookup,
+                jakarta.enterprise.inject.build.compatible.spi.Parameters params) {
+            try {
+                ClassLoader cl = Thread.currentThread().getContextClassLoader();
+                Class<?> tmClass = Class.forName("com.arjuna.ats.jta.TransactionManager", true, cl);
+                return (jakarta.transaction.TransactionManager) tmClass.getMethod("transactionManager").invoke(null);
+            } catch (Exception e) {
+                throw new IllegalStateException("Falha ao criar TransactionManager do Narayana", e);
+            }
+        }
+    }
+
+    public static class TomcatTransactionSyncRegistryCreator
+            implements
+            jakarta.enterprise.inject.build.compatible.spi.SyntheticBeanCreator<jakarta.transaction.TransactionSynchronizationRegistry> {
+        @Override
+        public jakarta.transaction.TransactionSynchronizationRegistry create(
+                jakarta.enterprise.inject.Instance<Object> lookup,
+                jakarta.enterprise.inject.build.compatible.spi.Parameters params) {
+            try {
+                ClassLoader cl = Thread.currentThread().getContextClassLoader();
+                Class<?> tsrClass = Class.forName(
+                        "com.arjuna.ats.internal.jta.transaction.arjunacore.TransactionSynchronizationRegistryImple",
+                        true, cl);
+                return (jakarta.transaction.TransactionSynchronizationRegistry) tsrClass.getDeclaredConstructor()
+                        .newInstance();
+            } catch (Exception e) {
+                throw new IllegalStateException("Falha ao criar TransactionSynchronizationRegistry do Narayana", e);
             }
         }
     }

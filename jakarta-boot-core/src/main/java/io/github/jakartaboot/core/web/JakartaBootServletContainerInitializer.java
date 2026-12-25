@@ -41,11 +41,37 @@ public class JakartaBootServletContainerInitializer implements ServletContainerI
 
     @Override
     public void onStartup(Set<Class<?>> c, ServletContext ctx) throws ServletException {
+        ClassLoader cl = ctx.getClassLoader() != null
+                ? ctx.getClassLoader()
+                : Thread.currentThread().getContextClassLoader();
+
+        configureNarayanaJtaIfPresent(cl);
         configureForwardHeadersStrategy(ctx);
         registerSecurityHeadersFilter(ctx);
         registerUtf8EncodingFilter(ctx);
         applyGenericServletContextParams(ctx);
         configureJakartaFacesIfAvailable(ctx);
+    }
+
+    private void configureNarayanaJtaIfPresent(ClassLoader cl) {
+        if (new io.github.jakartaboot.core.runtime.RuntimeDetector()
+                .detect() != io.github.jakartaboot.api.ServerType.TOMCAT) {
+            return;
+        }
+        try {
+            Class<?> jtaPropMgrClass = Class.forName("com.arjuna.ats.jta.common.jtaPropertyManager", true, cl);
+            Object envBean = jtaPropMgrClass.getMethod("getJTAEnvironmentBean").invoke(null);
+            Class<?> envBeanClass = envBean.getClass();
+            envBeanClass.getMethod("setTransactionManagerClassName", String.class)
+                    .invoke(envBean, "com.arjuna.ats.internal.jta.transaction.arjunacore.TransactionManagerImple");
+            envBeanClass.getMethod("setUserTransactionClassName", String.class)
+                    .invoke(envBean, "com.arjuna.ats.internal.jta.transaction.arjunacore.UserTransactionImple");
+            envBeanClass.getMethod("setTransactionSynchronizationRegistryClassName", String.class)
+                    .invoke(envBean,
+                            "com.arjuna.ats.internal.jta.transaction.arjunacore.TransactionSynchronizationRegistryImple");
+        } catch (Exception ignored) {
+            // Narayana ausente no classpath
+        }
     }
 
     private void configureForwardHeadersStrategy(ServletContext ctx) {
@@ -54,13 +80,13 @@ public class JakartaBootServletContainerInitializer implements ServletContainerI
     }
 
     private void registerSecurityHeadersFilter(ServletContext ctx) {
-        FilterRegistration.Dynamic filter = ctx.addFilter("JakartaBootSecurityHeadersFilter", new SecurityHeadersFilter(config));
+        FilterRegistration.Dynamic filter = ctx.addFilter("JakartaBootSecurityHeadersFilter",
+                new SecurityHeadersFilter(config));
         if (filter != null) {
             filter.addMappingForUrlPatterns(
                     EnumSet.of(DispatcherType.REQUEST, DispatcherType.FORWARD, DispatcherType.ERROR),
                     false,
-                    "/*"
-            );
+                    "/*");
         }
     }
 
@@ -83,7 +109,7 @@ public class JakartaBootServletContainerInitializer implements ServletContainerI
         }
     }
 
-        private void configureJakartaFacesIfAvailable(ServletContext ctx) {
+    private void configureJakartaFacesIfAvailable(ServletContext ctx) {
         ClassLoader cl = ctx.getClassLoader() != null
                 ? ctx.getClassLoader()
                 : Thread.currentThread().getContextClassLoader();
@@ -113,7 +139,6 @@ public class JakartaBootServletContainerInitializer implements ServletContainerI
             }
         }
     }
-
 
     boolean isFacesPresentOnClasspath(ClassLoader cl) {
         try {
