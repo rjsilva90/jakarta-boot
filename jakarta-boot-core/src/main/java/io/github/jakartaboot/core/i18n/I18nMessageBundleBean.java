@@ -3,13 +3,10 @@ package io.github.jakartaboot.core.i18n;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
-import jakarta.inject.Named;
-
 import java.util.AbstractMap;
 import java.util.Locale;
 import java.util.Set;
 
-@Named("msg")
 @RequestScoped
 public class I18nMessageBundleBean extends AbstractMap<String, String> {
 
