@@ -22,18 +22,12 @@ public final class RuntimeDetector {
 
     public ServerType detect() {
         // 1. Verificação por System Properties específicas de servidor
-        if (systemProperties.containsKey("jboss.home.dir") || classPresenceChecker.test("org.jboss.as.server.ServerEnvironment")) {
-            return ServerType.WILDFLY;
-        }
         if (systemProperties.containsKey("com.sun.aas.instanceRoot")) {
             // Diferencia Payara de GlassFish padrão
             if (classPresenceChecker.test("fish.payara.nucleus.PayaraServer")) {
                 return ServerType.PAYARA;
             }
             return ServerType.GLASSFISH;
-        }
-        if (systemProperties.containsKey("wlp.install.dir") || classPresenceChecker.test("com.ibm.ws.kernel.boot.Bootstrap")) {
-            return ServerType.OPEN_LIBERTY;
         }
         if (systemProperties.containsKey("catalina.home") || classPresenceChecker.test("org.apache.catalina.startup.Catalina")) {
             return ServerType.TOMCAT;

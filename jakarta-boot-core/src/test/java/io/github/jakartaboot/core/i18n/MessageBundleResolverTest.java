@@ -52,4 +52,39 @@ class MessageBundleResolverTest {
                 assertThat(map.get("hello")).isEqualTo("???hello???");
         }
 
+        @Test
+        void shouldLoadUtf8BundlesAndFormatArguments(@org.junit.jupiter.api.io.TempDir java.nio.file.Path tempDir)
+                        throws Exception {
+                java.nio.file.Files.writeString(
+                                tempDir.resolve("messages.properties"),
+                                "saudacao=Olá, {0}!\nchave.base=Base\n",
+                                java.nio.charset.StandardCharsets.UTF_8);
+                java.nio.file.Files.writeString(
+                                tempDir.resolve("messages_pt.properties"),
+                                "chave.idioma=Português\n",
+                                java.nio.charset.StandardCharsets.UTF_8);
+                java.nio.file.Files.writeString(
+                                tempDir.resolve("messages_pt_BR.properties"),
+                                "chave.pais=Brasil\n",
+                                java.nio.charset.StandardCharsets.UTF_8);
+
+                try (var urlCl = new java.net.URLClassLoader(
+                                new java.net.URL[] { tempDir.toUri().toURL() },
+                                getClass().getClassLoader())) {
+                        BootConfiguration config = BootConfigurationTestHelper.fromProperties(new Properties());
+                        MessageBundleResolver resolver = new MessageBundleResolver(config, urlCl);
+
+                        assertThat(resolver.hasBundleAvailable()).isTrue();
+                        assertThat(resolver.getBasename()).isEqualTo("messages");
+                        assertThat(resolver.getBundleVar()).isEqualTo("msg");
+
+                        Locale ptBr = Locale.forLanguageTag("pt-BR");
+                        assertThat(resolver.getMessage("saudacao", ptBr, "Maria")).isEqualTo("Olá, Maria!");
+                        assertThat(resolver.getMessage("chave.base", ptBr)).isEqualTo("Base");
+                        assertThat(resolver.getMessage("chave.idioma", ptBr)).isEqualTo("Português");
+                        assertThat(resolver.getMessage("chave.pais", ptBr)).isEqualTo("Brasil");
+                        assertThat(resolver.findRawMessage("chave.pais", ptBr)).contains("Brasil");
+                }
+        }
+
 }

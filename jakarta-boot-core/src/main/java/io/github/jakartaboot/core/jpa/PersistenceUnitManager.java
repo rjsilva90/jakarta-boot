@@ -120,7 +120,8 @@ public class PersistenceUnitManager implements AutoCloseable {
             Enumeration<java.net.URL> roots = cl.getResources("");
             while (roots.hasMoreElements()) {
                 java.net.URL url = roots.nextElement();
-                if ("file".equals(url.getProtocol())) {
+                String protocol = url.getProtocol();
+                if ("file".equalsIgnoreCase(protocol)) {
                     java.nio.file.Path rootPath = java.nio.file.Paths.get(url.toURI());
                     try (var stream = java.nio.file.Files.walk(rootPath)) {
                         stream.filter(p -> p.toString().endsWith(".class"))

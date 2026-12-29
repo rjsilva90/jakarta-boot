@@ -15,10 +15,8 @@ class RuntimeMatrixSpecificationTest {
 
     @ParameterizedTest(name = "Servidor: {0} -> Imagem Docker: {1}")
     @CsvSource({
-            "WILDFLY,      quay.io/wildfly/wildfly:35.0.1.Final-jdk21",
             "PAYARA,       payara/server-full:7.2025.1-jdk21",
             "GLASSFISH,    eclipse/glassfish:8.0.0-jdk21",
-            "OPEN_LIBERTY, icr.io/appcafe/open-liberty:25.0.0.1-full-java21-openj9-ubi",
             "TOMCAT,       tomcat:11.0-jdk21"
     })
     void deveGarantirContratoDePortabilidadeParaTodaAMatrizDeServidores(

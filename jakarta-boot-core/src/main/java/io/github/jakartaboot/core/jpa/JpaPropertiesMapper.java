@@ -43,6 +43,7 @@ public final class JpaPropertiesMapper {
             props.put("hibernate.hbm2ddl.auto", ddlAuto);
         }
         props.put("hibernate.dialect", dsConfig.dialect());
+
         // Propriedades de compatibilidade para EclipseLink 5.0 (GlassFish / Payara /
         // Liberty)
         props.put("eclipselink.weaving", "false");
@@ -75,4 +76,5 @@ public final class JpaPropertiesMapper {
 
         return Map.copyOf(props);
     }
+
 }

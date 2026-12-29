@@ -2,6 +2,7 @@ package io.github.jakartaboot.core.web;
 
 import io.github.jakartaboot.core.config.BootConfiguration;
 import io.github.jakartaboot.core.faces.FacesContextParamsMapper;
+import io.github.jakartaboot.core.i18n.I18nFacesApplicationListener;
 import io.github.jakartaboot.core.security.SecurityHeadersFilter;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterRegistration;
@@ -142,6 +143,12 @@ public class JakartaBootServletContainerInitializer implements ServletContainerI
         // 3. Registra WelcomeFileFilter para encaminhar "/" -> welcome-files (ou
         // index.xhtml)
         registerWelcomeFileFilter(ctx);
+
+        // 4. Registra ELResolver de i18n (#{msg}) no ciclo de vida do Faces apenas se
+        // i18n estiver ativo (RF11)
+        if (I18nFacesApplicationListener.isI18nActive(config)) {
+            ctx.addListener(new I18nFacesApplicationListener(config));
+        }
     }
 
     private void registerWelcomeFileFilter(ServletContext ctx) {

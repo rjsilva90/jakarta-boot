@@ -173,5 +173,4 @@ class JpaAndPersistenceUnitTest {
             assertThat(mapped).containsEntry("eclipselink.target-database", expectedPlatform);
         });
     }
-
 }

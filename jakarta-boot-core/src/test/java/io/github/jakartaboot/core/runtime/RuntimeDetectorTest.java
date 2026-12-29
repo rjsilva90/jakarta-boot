@@ -11,15 +11,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RuntimeDetectorTest {
 
     @Test
-    void deveDetectarWildFly() {
-        Properties props = new Properties();
-        props.setProperty("jboss.home.dir", "/opt/wildfly");
-        RuntimeDetector detector = new RuntimeDetector(c -> false, props);
-
-        assertThat(detector.detect()).isEqualTo(ServerType.WILDFLY);
-    }
-
-    @Test
     void deveDetectarPayaraDiferenciandoDeGlassFish() {
         Properties props = new Properties();
         props.setProperty("com.sun.aas.instanceRoot", "/opt/payara/domains/domain1");
@@ -38,16 +29,6 @@ class RuntimeDetectorTest {
         RuntimeDetector detector = new RuntimeDetector(c -> false, props);
 
         assertThat(detector.detect()).isEqualTo(ServerType.GLASSFISH);
-    }
-
-    @Test
-    void deveDetectarOpenLiberty() {
-        Properties props = new Properties();
-        props.setProperty("wlp.install.dir", "/opt/ol/wlp");
-
-        RuntimeDetector detector = new RuntimeDetector(c -> false, props);
-
-        assertThat(detector.detect()).isEqualTo(ServerType.OPEN_LIBERTY);
     }
 
     @Test

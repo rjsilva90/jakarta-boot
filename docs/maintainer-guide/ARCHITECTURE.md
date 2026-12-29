@@ -4,7 +4,7 @@
 
 * `jakarta-boot-api`: Contratos públicos, records de configuração (`DataSourceConfig`), exceções (`JakartaBootException`) e SPI `ServerAdapter`.
 * `jakarta-boot-core`: Implementação principal baseada em CDI Lite (`BuildCompatibleExtension`), inicialização Servlet (`JakartaBootServletContainerInitializer`), i18n, Problem Details RFC 9457, Health Check e guardrails de segurança.
-* `jakarta-boot-server-adapters`: Adaptadores específicos para tradução de propriedades de pool e dialetos (WildFly, Payara, GlassFish, Open Liberty, Tomcat).
+* `jakarta-boot-server-adapters`: Adaptadores específicos para tradução de propriedades de pool e dialetos (Payara Server, Eclipse GlassFish, Apache Tomcat).
 * `jakarta-boot-starter-*`: POMs agregadores sem código Java que compõem as dependências para servidores EE completos ou Tomcat embarcado.
 * `jakarta-boot-maven-plugin`: Goal `jakarta-boot:run` com `LiveReloadWatcher` baseado em Java NIO `WatchService` e Virtual Threads.
 

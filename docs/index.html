@@ -279,8 +279,8 @@
                     <label for="srv-tomcat">Apache Tomcat 11+</label>
                 </div>
                 <div class="radio-pill">
-                    <input type="radio" name="server" id="srv-wildfly" value="wildfly" onchange="syncStateToUrl()">
-                    <label for="srv-wildfly">WildFly / Payara / Liberty</label>
+                    <input type="radio" name="server" id="srv-payara" value="payara" onchange="syncStateToUrl()">
+                    <label for="srv-payara">Payara 7+ / GlassFish 8+</label>
                 </div>
             </div>
         </div>
@@ -569,8 +569,11 @@ function loadStateFromUrl() {
     }
 
     const srv = params.get('server');
-    if (srv && document.getElementById(`srv-${srv}`)) {
-        document.getElementById(`srv-${srv}`).checked = true;
+    if (srv) {
+        const normalizedSrv = srv === 'server' ? 'payara' : srv;
+        if (document.getElementById(`srv-${normalizedSrv}`)) {
+            document.getElementById(`srv-${normalizedSrv}`).checked = true;
+        }
     }
 
     const java = params.get('java');
@@ -863,47 +866,82 @@ function buildApplicationProperties(cfg) {
     const db = getDatabasePreset(cfg);
     const hasMigration = cfg.deps.includes('flyway') || cfg.deps.includes('liquibase');
 
-    let props = `jakarta.profiles.active=dev\n\n# DataSource Principal (Driver e Dialeto inferidos pela URL)\n`;
-    props += `jakarta.datasource.url=${db.url}\n`;
-    props += `jakarta.datasource.username=${db.user}\n`;
-    props += `jakarta.datasource.password=${db.pass}\n`;
-    props += `jakarta.datasource.pool.max-size=20\n`;
+    let props = `jakarta.profiles.active=dev
+
+# DataSource Principal (Driver e Dialeto inferidos pela URL)
+`;
+    props += `jakarta.datasource.url=${db.url}
+`;
+    props += `jakarta.datasource.username=${db.user}
+`;
+    props += `jakarta.datasource.password=${db.pass}
+`;
+    props += `jakarta.datasource.pool.max-size=20
+`;
 
     if (cfg.multiDs) {
-        props += `\n# DataSource Secundário (Multi-DataSource)\n`;
-        props += `jakarta.datasource.auditoria.url=${db.auditUrl}\n`;
-        props += `jakarta.datasource.auditoria.username=${db.user}\n`;
-        props += `jakarta.datasource.auditoria.password=${db.auditPass}\n`;
+        props += `
+# DataSource Secundário (Multi-DataSource)
+`;
+        props += `jakarta.datasource.auditoria.url=${db.auditUrl}
+`;
+        props += `jakarta.datasource.auditoria.username=${db.user}
+`;
+        props += `jakarta.datasource.auditoria.password=${db.auditPass}
+`;
     }
 
     if (cfg.deps.includes('flyway')) {
-        props += `\n# Flyway Migrations\njakarta.flyway.enabled=true\njakarta.flyway.locations=classpath:db/migration\n`;
+        props += `
+# Flyway Migrations
+jakarta.flyway.enabled=true
+jakarta.flyway.locations=classpath:db/migration
+`;
     }
     if (cfg.deps.includes('liquibase')) {
-        props += `\n# Liquibase Migrations\njakarta.liquibase.enabled=true\njakarta.liquibase.change-log=db/changelog/db.changelog-master.yaml\n`;
+        props += `
+# Liquibase Migrations
+jakarta.liquibase.enabled=true
+jakarta.liquibase.change-log=db/changelog/db.changelog-master.yaml
+`;
     }
 
-    props += `\n# JPA & Runtime\n`;
-    props += `jakarta.jpa.ddl-auto=${hasMigration ? 'validate' : 'update'}\n`;
-    props += `jakarta.jpa.show-sql=true\n`;
+    props += `
+# JPA & Runtime
+`;
+    props += `jakarta.jpa.ddl-auto=${hasMigration ? 'validate' : 'update'}
+`;
+    props += `jakarta.jpa.show-sql=true
+`;
     if (cfg.virtualThreads) {
-        props += `jakarta.threads.virtual.enabled=true\n`;
+        props += `jakarta.threads.virtual.enabled=true
+`;
     }
 
     if (cfg.deps.includes('faces')) {
-        props += `\n# Jakarta Faces 4.1 Zero-XML\n`;
-        props += `jakarta.faces.project-stage=Development\n`;
-        props += `jakarta.faces.state-saving-method=server\n`;
-        props += `jakarta.faces.welcome-files=index.xhtml\n`;
+        props += `
+# Jakarta Faces 4.1 Zero-XML
+`;
+        props += `jakarta.faces.project-stage=Development
+`;
+        props += `jakarta.faces.state-saving-method=server
+`;
+        props += `jakarta.faces.welcome-files=index.xhtml
+`;
         if (cfg.deps.includes('primefaces')) {
-            props += `jakarta.servlet.context-params.primefaces.THEME=saga\n`;
+            props += `jakarta.servlet.context-params.primefaces.THEME=saga
+`;
         }
     }
 
     if (cfg.deps.includes('oidc')) {
-        props += `\n# Segurança OAuth2 / OIDC\n`;
-        props += `jakarta.security.oauth2.issuer-uri=https://seu-idp.com`;
-        props += `jakarta.security.oauth2.client-id=${cfg.artifactId}\n`;
+        props += `
+# Segurança OAuth2 / OIDC
+`;
+        props += `jakarta.security.oauth2.issuer-uri=https://seu-idp.com
+`;
+        props += `jakarta.security.oauth2.client-id=${cfg.artifactId}
+`;
     }
 
     return props;
@@ -938,9 +976,17 @@ async function generateZip() {
 
     const runCmd = cfg.server === 'tomcat'
         ? 'mvn package jakarta-boot:run -Dserver=tomcat'
-        : 'mvn package jakarta-boot:run -Dserver=wildfly -DserverHome=/opt/wildfly';
+        : 'mvn package jakarta-boot:run -Dserver=payara -DserverHome=/opt/payara';
 
-    root.file('README.md', `# ${cfg.artifactId}\n\nProjeto gerado com **Jakarta Boot ${cfg.bootVersion}**.\n\n## Executar em modo desenvolvimento\n\`\`\`bash\n${runCmd}\n\`\`\`\n`);
+    root.file('README.md', `# ${cfg.artifactId}
+
+Projeto gerado com **Jakarta Boot ${cfg.bootVersion}**.
+
+## Executar em modo desenvolvimento
+\`\`\`bash
+${runCmd}
+\`\`\`
+`);
 
     root.file(`src/main/java/${pkgPath}/model/Item.java`, `package ${cfg.packageName}.model;
 
@@ -1020,10 +1066,35 @@ public interface AuditoriaRepository extends CrudRepository<LogAuditoria, Long> 
             ? 'id BIGINT AUTO_INCREMENT PRIMARY KEY'
             : 'id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY';
 
-        root.file('src/main/resources/db/migration/V1__init.sql', `CREATE TABLE item (\n    ${idCol},\n    nome VARCHAR(120) NOT NULL\n);\n\nINSERT INTO item (nome) VALUES ('Primeiro Registro via Flyway');\n`);
+        root.file('src/main/resources/db/migration/V1__init.sql', `CREATE TABLE item (
+    ${idCol},
+    nome VARCHAR(120) NOT NULL
+);
+
+INSERT INTO item (nome) VALUES ('Primeiro Registro via Flyway');
+`);
     }
     if (cfg.deps.includes('liquibase')) {
-        root.file('src/main/resources/db/changelog/db.changelog-master.yaml', `databaseChangeLog:\n  - changeSet:\n      id: 1\n      author: jakarta-boot\n      changes:\n        - createTable:\n            tableName: item\n            columns:\n              - column:\n                  name: id\n                  type: bigint\n                  autoIncrement: true\n                  constraints:\n                    primaryKey: true\n              - column:\n                  name: nome\n                  type: varchar(120)\n                  constraints:\n                    nullable: false\n`);
+        root.file('src/main/resources/db/changelog/db.changelog-master.yaml', `databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: jakarta-boot
+      changes:
+        - createTable:
+            tableName: item
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: nome
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+`);
     }
 
     if (cfg.deps.includes('faces')) {
@@ -1065,7 +1136,7 @@ public class HomeBean implements Serializable {
 }
 `);
         root.file('src/main/webapp/index.xhtml', `<!DOCTYPE html>
-<html xmlns="http://w3.org"
+<html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core">
 <h:head>

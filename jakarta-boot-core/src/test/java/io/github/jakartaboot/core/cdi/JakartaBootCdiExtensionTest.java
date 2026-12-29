@@ -8,11 +8,11 @@ import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.never;
 
 import java.lang.annotation.Annotation;
 
@@ -48,13 +48,10 @@ class JakartaBootCdiExtensionTest {
             JakartaBootCdiExtension extension = new JakartaBootCdiExtension();
             extension.registerBeans(components);
 
-            // Verifica registro de BootConfiguration, DataSourceRegistry e 2 DataSources
             verify(components).addBean(BootConfiguration.class);
             verify(components).addBean(DataSourceRegistry.class);
             verify(components, times(2)).addBean(DataSource.class);
 
-            // Verifica qualificador @Default e @Named("auditoria") (DataSource,
-            // EntityManagerFactory e EntityManager)
             verify(beanBuilder, atLeast(6)).qualifier(Default.class);
             verify(beanBuilder, times(3)).qualifier(
                     argThat((Annotation ann) -> ann instanceof Named named && "auditoria".equals(named.value())));
@@ -82,7 +79,7 @@ class JakartaBootCdiExtensionTest {
             when(lookup.select(BootConfiguration.class)).thenReturn(configInstance);
 
             Parameters registryParams = mock(Parameters.class);
-            when(registryParams.get("serverType", String.class)).thenReturn("WILDFLY");
+            when(registryParams.get("serverType", String.class)).thenReturn("PAYARA");
 
             var registryCreator = new JakartaBootCdiExtension.DataSourceRegistryCreator();
             DataSourceRegistry registry = registryCreator.create(lookup, registryParams);
@@ -138,6 +135,7 @@ class JakartaBootCdiExtensionTest {
 
         String realRepoName = "io.github.jakartaboot.core.data.JakartaDataRepositoryProxyTest$ItemTesteRepository";
         when(repoClass.name()).thenReturn(realRepoName);
+        when(repoClass.isInterface()).thenReturn(true);
         when(repoClass.annotation(jakarta.data.repository.Repository.class)).thenReturn(repoAnn);
 
         extension.discoverRepositories(repoClass);
@@ -148,8 +146,6 @@ class JakartaBootCdiExtensionTest {
                 .extracting(r -> r.resolvedUnitName())
                 .isEqualTo("auditoria");
 
-        // Executa registerBeans com o repositório descoberto para cobrir
-        // registerRepositoryBean
         SyntheticComponents components = mock(SyntheticComponents.class);
         SyntheticBeanBuilder beanBuilder = mock(SyntheticBeanBuilder.class, RETURNS_SELF);
         when(components.addBean(any())).thenReturn(beanBuilder);
@@ -188,7 +184,6 @@ class JakartaBootCdiExtensionTest {
         when(mockEmf.createEntityManager()).thenReturn(mockEm);
         when(mockEm.isOpen()).thenReturn(true);
 
-        // 1. PersistenceUnitManagerCreator & Disposer
         var puCreator = new JakartaBootCdiExtension.PersistenceUnitManagerCreator();
         PersistenceUnitManager createdPu = puCreator.create(lookup, params);
         assertThat(createdPu).isNotNull();
@@ -197,11 +192,9 @@ class JakartaBootCdiExtensionTest {
         puDisposer.dispose(mockPuManager, lookup, params);
         verify(mockPuManager).close();
 
-        // 2. EntityManagerFactoryCreator
         var emfCreator = new JakartaBootCdiExtension.EntityManagerFactoryCreator();
         assertThat(emfCreator.create(lookup, params)).isSameAs(mockEmf);
 
-        // 3. EntityManagerCreator & Disposer
         var emCreator = new JakartaBootCdiExtension.EntityManagerCreator();
         assertThat(emCreator.create(lookup, params)).isSameAs(mockEm);
 
@@ -249,27 +242,27 @@ class JakartaBootCdiExtensionTest {
         when(regInst.get()).thenReturn(mockRegistry);
         when(lookup.select(DataSourceRegistry.class)).thenReturn(regInst);
 
-        // 1. MessageBundleResolverCreator
         var bundleCreator = new MessageBundleResolverCreator();
         assertThat(bundleCreator.create(lookup, params)).isNotNull();
 
-        // 2. VirtualThreadExecutorCreator & Disposer
         var vtCreator = new JakartaBootCdiExtension.VirtualThreadExecutorCreator();
         var vtProvider = vtCreator.create(lookup, params);
         assertThat(vtProvider).isNotNull();
         new JakartaBootCdiExtension.VirtualThreadExecutorDisposer().dispose(vtProvider, lookup, params);
 
-        // 3. HealthCheckEvaluatorCreator
         var healthCreator = new JakartaBootCdiExtension.HealthCheckEvaluatorCreator();
         assertThat(healthCreator.create(lookup, params)).isNotNull();
 
-        // 4. Validação de Guardrails e MetaAnnotations
         JakartaBootCdiExtension extension = new JakartaBootCdiExtension();
         extension.validateSecurityGuardrails();
 
         var metaAnnotations = mock(jakarta.enterprise.inject.build.compatible.spi.MetaAnnotations.class);
+        var classConfig = mock(jakarta.enterprise.inject.build.compatible.spi.ClassConfig.class, RETURNS_SELF);
+        when(metaAnnotations.addStereotype(jakarta.data.repository.Repository.class)).thenReturn(classConfig);
+
         extension.registerRepositoryStereotype(metaAnnotations);
         verify(metaAnnotations).addStereotype(jakarta.data.repository.Repository.class);
+        verify(classConfig).addAnnotation(jakarta.enterprise.context.RequestScoped.class);
     }
 
     @Test
@@ -294,16 +287,13 @@ class JakartaBootCdiExtensionTest {
         when(regInst.get()).thenReturn(mockRegistry);
         when(lookup.select(DataSourceRegistry.class)).thenReturn(regInst);
 
-        // 1. MessageBundleResolverCreator
         MessageBundleResolver createdResolver = new MessageBundleResolverCreator().create(lookup, params);
         assertThat(createdResolver).isNotNull();
 
-        // 3. VirtualThreadExecutorCreator & Disposer
         var vtProvider = new JakartaBootCdiExtension.VirtualThreadExecutorCreator().create(lookup, params);
         assertThat(vtProvider).isNotNull();
         new JakartaBootCdiExtension.VirtualThreadExecutorDisposer().dispose(vtProvider, lookup, params);
 
-        // 4. HealthCheckEvaluatorCreator
         assertThat(new JakartaBootCdiExtension.HealthCheckEvaluatorCreator().create(lookup, params)).isNotNull();
     }
 
@@ -313,7 +303,7 @@ class JakartaBootCdiExtensionTest {
         JakartaBootCdiExtension extension = new JakartaBootCdiExtension();
         var scannedClasses = mock(jakarta.enterprise.inject.build.compatible.spi.ScannedClasses.class);
 
-        // 1. Fora do Tomcat (ex: GlassFish/WildFly/Payara): não escaneia manualmente
+        // 1. Fora do Tomcat (ex: GlassFish/Payara): não escaneia manualmente
         extension.scanWebappClasses(scannedClasses);
         verifyNoInteractions(scannedClasses);
 
@@ -359,8 +349,8 @@ class JakartaBootCdiExtensionTest {
             var tm = new JakartaBootCdiExtension.TomcatTransactionManagerCreator().create(null, null);
             var tsr = new JakartaBootCdiExtension.TomcatTransactionSyncRegistryCreator().create(null, null);
 
-            org.assertj.core.api.Assertions.assertThat(tm).isNotNull();
-            org.assertj.core.api.Assertions.assertThat(tsr).isNotNull();
+            assertThat(tm).isNotNull();
+            assertThat(tsr).isNotNull();
         } finally {
             if (prevCatalinaHome != null) {
                 System.setProperty("catalina.home", prevCatalinaHome);
@@ -375,7 +365,6 @@ class JakartaBootCdiExtensionTest {
         JakartaBootCdiExtension extension = new JakartaBootCdiExtension();
         var syn = mock(jakarta.enterprise.inject.build.compatible.spi.SyntheticComponents.class);
 
-        // 1. Cobre retorno antecipado quando não é Tomcat
         extension.registerTomcatJtaBeans(syn);
         verifyNoInteractions(syn);
 
@@ -383,8 +372,6 @@ class JakartaBootCdiExtensionTest {
         ClassLoader prevCl = Thread.currentThread().getContextClassLoader();
         System.setProperty("catalina.home", "/tmp/tomcat-test");
         try {
-            // 2. Simula ClassLoader sem Narayana para cobrir ClassNotFoundException e catch
-            // nos Creators
             ClassLoader withoutNarayanaCl = new ClassLoader(prevCl) {
                 @Override
                 public Class<?> loadClass(String name) throws ClassNotFoundException {
@@ -416,10 +403,9 @@ class JakartaBootCdiExtensionTest {
         }
     }
 
-        @Test
+    @Test
     @SuppressWarnings({ "unchecked", "rawtypes" })
     void deveRegistrarBeanDeMensagensApenasQuandoI18nEstiverAtivo() {
-        // 1. Sem configuração jakarta.i18n.* e sem messages.properties no classpath -> NÃO registra bean EL
         SyntheticComponents componentsSemI18n = mock(SyntheticComponents.class);
         SyntheticBeanBuilder builderSemI18n = mock(SyntheticBeanBuilder.class, RETURNS_SELF);
         when(componentsSemI18n.addBean(any())).thenReturn(builderSemI18n);
@@ -429,7 +415,6 @@ class JakartaBootCdiExtensionTest {
 
         verify(componentsSemI18n, never()).addBean(I18nMessageBundleBean.class);
 
-        // 2. Com propriedade jakarta.i18n.* configurada -> registra I18nMessageBundleBean com @Named("msg") e executa Creator
         System.setProperty("jakarta.i18n.default-locale", "pt-BR");
         try {
             SyntheticComponents componentsComI18n = mock(SyntheticComponents.class);
@@ -438,7 +423,6 @@ class JakartaBootCdiExtensionTest {
 
             extension.registerBeans(componentsComI18n);
 
-            // ---> POSIÇÃO EXATA:
             verify(componentsComI18n).addBean(I18nMessageBundleBean.class);
             verify(builderComI18n).name("msg");
             verify(builderComI18n).qualifier(
@@ -459,5 +443,4 @@ class JakartaBootCdiExtensionTest {
             System.clearProperty("jakarta.i18n.default-locale");
         }
     }
-
 }

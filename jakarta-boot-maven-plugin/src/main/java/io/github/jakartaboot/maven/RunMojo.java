@@ -21,7 +21,7 @@ public class RunMojo extends AbstractMojo {
     @Parameter(defaultValue = "${project}", readonly = true, required = true)
     private MavenProject project;
 
-    @Parameter(property = "server", defaultValue = "wildfly")
+    @Parameter(property = "server", defaultValue = "tomcat")
     private String server;
 
     @Parameter(property = "serverHome")
@@ -82,7 +82,7 @@ public class RunMojo extends AbstractMojo {
     }
 
     private void validateServerTarget(String target) throws MojoExecutionException {
-        List<String> supported = List.of("wildfly", "payara", "glassfish", "liberty", "tomcat");
+        List<String> supported = List.of("payara", "glassfish", "tomcat");
         if (!supported.contains(target)) {
             throw new MojoExecutionException(
                     "Servidor não suportado: '" + target + "'. Valores aceitos: " + supported
@@ -101,9 +101,6 @@ public class RunMojo extends AbstractMojo {
                 Files.createDirectories(deployDir);
                 Path destination = deployDir.resolve(warFile.getFileName());
                 Files.copy(warFile, destination, StandardCopyOption.REPLACE_EXISTING);
-                if ("wildfly".equals(targetServer)) {
-                    Files.writeString(deployDir.resolve(warFile.getFileName() + ".dodeploy"), "");
-                }
                 getLog().info("Aplicação implantada em: " + destination);
             } catch (IOException e) {
                 throw new MojoExecutionException("Falha ao copiar artefato WAR para " + deployDir, e);
@@ -165,9 +162,7 @@ public class RunMojo extends AbstractMojo {
 
     static Path resolveDeployDirectory(Path home, String targetServer) {
         return switch (targetServer) {
-            case "wildfly" -> home.resolve("standalone/deployments");
             case "payara", "glassfish" -> home.resolve("glassfish/domains/domain1/autodeploy");
-            case "liberty" -> home.resolve("usr/servers/defaultServer/dropins");
             case "tomcat" -> home.resolve("webapps");
             default -> home;
         };

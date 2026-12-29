@@ -1,13 +1,13 @@
 # Jakarta Boot
 
-[![Java 21+](https://shields.io)](https://openjdk.org)
-[![Jakarta EE 11](https://shields.io)](https://jakarta.ee)
-[![Version](https://shields.io)](https://github.com)
-[![License](https://shields.io)](https://opensource.org)
-[![Initializr](https://shields.io)](https://rjsilva90.github.io/jakarta-boot/)
+[![Java 21+](https://img.shields.io/badge/Java-21%2B-orange.svg)](https://openjdk.org)
+[![Jakarta EE 11](https://img.shields.io/badge/Jakarta%20EE-11-blue.svg)](https://jakarta.ee)
+[![Version](https://img.shields.io/badge/version-1.4.0--SNAPSHOT-green.svg)](https://github.com/rjsilva90/jakarta-boot)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Initializr](https://img.shields.io/badge/Initializr-Live-brightgreen.svg)](https://rjsilva90.github.io/jakarta-boot/)
 
 **Write Once, Configure Once.**  
-O **Jakarta Boot** é uma biblioteca Java leve, performática e *opinionated* projetada para eliminar o *boilerplate* XML/CLI (`persistence.xml`, `web.xml`, `faces-config.xml`, `beans.xml`) na configuração de servidores de aplicação (**WildFly, Payara, GlassFish, Open Liberty**) e contêineres servlet (**Apache Tomcat 11+**) em projetos **Jakarta EE 11**, aplicando **Security by Default** desde o primeiro deploy.
+O **Jakarta Boot** é uma biblioteca Java leve, performática e *opinionated* projetada para eliminar o *boilerplate* XML/CLI (`persistence.xml`, `web.xml`, `faces-config.xml`, `beans.xml`) na configuração de servidores de aplicação (**Payara Server 7+, Eclipse GlassFish 8+**) e contêineres servlet (**Apache Tomcat 11+**) em projetos **Jakarta EE 11**, aplicando **Security by Default** desde o primeiro deploy.
 
 ---
 
@@ -37,7 +37,7 @@ Gere a estrutura completa do seu projeto **Jakarta Boot** direto pelo navegador 
 | **Web UI Moderna (Recomendado)** | Apache Tomcat 11+ | Jakarta Faces 4.1 + Flyway + H2 + Virtual Threads | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=faces,flyway,h2) |
 | **Web UI Corporativa** | Apache Tomcat 11+ | Jakarta Faces 4.1 + PrimeFaces 14 + PostgreSQL + Flyway | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=faces,primefaces,postgresql,flyway) |
 | **API REST + Segurança** | Apache Tomcat 11+ | JAX-RS + PostgreSQL + Flyway + OAuth2/OIDC | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=tomcat&java=21&vthreads=1&deps=postgresql,flyway,oidc) |
-| **Enterprise Full Stack** | WildFly / Payara / Liberty | Jakarta Faces 4.1 + PostgreSQL + Liquibase + Multi-DataSource | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=wildfly&java=21&vthreads=1&multids=1&deps=faces,postgresql,liquibase) |
+| **Enterprise Full Stack** | Payara 7+ / GlassFish 8+ | Jakarta Faces 4.1 + PostgreSQL + Liquibase + Multi-DataSource | [Gerar Projeto →](https://rjsilva90.github.io/jakarta-boot/?server=payara&java=21&vthreads=1&multids=1&deps=faces,postgresql,liquibase) |
 
 ---
 
@@ -47,14 +47,13 @@ Gere a estrutura completa do seu projeto **Jakarta Boot** direto pelo navegador 
 
 Escolha o *starter* adequado ao seu ambiente de execução:
 
-**Para APIs REST / Jakarta EE 11 completo (WildFly, Payara, GlassFish, Open Liberty):**
+**Para APIs REST / Jakarta EE 11 completo (Payara Server 7+, Eclipse GlassFish 8+):**
 ```xml
 <dependency>
     <groupId>io.github.jakartaboot</groupId>
     <artifactId>jakarta-boot-starter-web</artifactId>
     <version>1.4.0-SNAPSHOT</version>
 </dependency>
-
 ```
 
 **Para APIs REST no Apache Tomcat 11+ (embarca Weld CDI, Hibernate 7, Narayana JTA e HikariCP):**
@@ -66,7 +65,7 @@ Escolha o *starter* adequado ao seu ambiente de execução:
 </dependency>
 ```
 
-**Para Aplicações Web com Jakarta Faces 4.1 (WildFly, Payara, GlassFish, Open Liberty):**
+**Para Aplicações Web com Jakarta Faces 4.1 (Payara Server 7+, Eclipse GlassFish 8+):**
 ```xml
 <dependency>
     <groupId>io.github.jakartaboot</groupId>
@@ -150,7 +149,7 @@ public class ProdutoResource {
 ### 4. Execute em Modo Desenvolvimento com Live Reload
 
 ```bash
-mvn package jakarta-boot:run -Dserver=wildfly -DserverHome=/opt/wildfly
+mvn package jakarta-boot:run -Dserver=tomcat -DserverHome=/opt/tomcat
 ```
 
 Qualquer alteração em `.class`, `.properties`, `.xhtml`, `.css` ou `.js` dispara o *hot-reload* automático da aplicação.
@@ -161,10 +160,8 @@ Qualquer alteração em `.class`, `.properties`, `.xhtml`, `.css` ou `.js` dispa
 
 | Servidor | Versão Mínima | Starter Web / REST | Starter Jakarta Faces 4.1 | Subsistema de Pool Traduzido |
 | :--- | :--- | :--- | :--- | :--- |
-| **WildFly / JBoss EAP** | 35+ (JDK 21) | `jakarta-boot-starter-web` | `jakarta-boot-starter-faces` | IronJacamar / Agroal |
 | **Payara Server** | 7+ (JDK 21) | `jakarta-boot-starter-web` | `jakarta-boot-starter-faces` | GlassFish Connection Pool |
 | **Eclipse GlassFish** | 8+ (JDK 21) | `jakarta-boot-starter-web` | `jakarta-boot-starter-faces` | GlassFish Connection Pool |
-| **Open Liberty** | 25+ (JDK 21) | `jakarta-boot-starter-web` | `jakarta-boot-starter-faces` | Liberty Connection Manager |
 | **Apache Tomcat** | 11+ (JDK 21) | `jakarta-boot-starter-tomcat` | `jakarta-boot-starter-faces-tomcat` | HikariCP (Embarcado) |
 
 ---
@@ -174,7 +171,6 @@ Qualquer alteração em `.class`, `.properties`, `.xhtml`, `.css` ou `.js` dispa
 Todas as propriedades podem ser sobrescritas por **Variáveis de Ambiente** (ex: `JAKARTA_DATASOURCE_URL`) ou **System Properties** (`-Djakarta.datasource.url=...`).
 
 ### Core, Banco de Dados & Persistência
-
 
 | Propriedade | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
@@ -198,7 +194,6 @@ Todas as propriedades podem ser sobrescritas por **Variáveis de Ambiente** (ex:
 | `jakarta.liquibase.enabled` | `Boolean` | `true` *(se presente)* | Executa migrations Liquibase antes do JPA. |
 | `jakarta.liquibase.change-log` | `String` | `db/changelog/db.changelog-master.yaml` | Arquivo master changelog do Liquibase. |
 | `jakarta.threads.virtual.enabled` | `Boolean` | `false` | Ativa *Virtual Threads* (Project Loom / Java 21) nos executores gerenciados. |
-
 
 > **Multi-DataSource:** Para bancos adicionais, utilize `jakarta.datasource.<nome>.*` (ex: `jakarta.datasource.vendas.url=...`) e injete com `@Inject @Named("vendas") DataSource ds;` ou `@Repository(dataStore = "vendas")`.
 
@@ -226,9 +221,7 @@ Todas as propriedades podem ser sobrescritas por **Variáveis de Ambiente** (ex:
 | `jakarta.i18n.default-locale` | `String` | *(JVM default)* | Locale padrão da aplicação (ex: `pt-BR`). |
 | `jakarta.i18n.supported-locales` | `String` | *(vazio)* | Lista separada por vírgula dos locales suportados (ex: `pt-BR,en-US`). |
 
-
 ### REST Problem Details (RFC 9457), Segurança & Health Checks
-
 
 | Propriedade | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
@@ -250,7 +243,6 @@ Todas as propriedades podem ser sobrescritas por **Variáveis de Ambiente** (ex:
 | `jakarta.health.security.enabled` | `Boolean` | `true` em `prod` | Restringe acesso externo a `/health/*` a redes privadas/localhost ou roles configuradas. |
 | `jakarta.health.security.roles` | `String` | *(vazio)* | Lista separada por vírgula de roles autorizadas a acessar `/health/live` e `/health/ready`. |
 
-
 ---
 
 ## Guias de Migração
@@ -271,8 +263,8 @@ Todas as propriedades podem ser sobrescritas por **Variáveis de Ambiente** (ex:
 ### De Jakarta EE Tradicional para Jakarta Boot
 
 1. **Remova** `src/main/resources/META-INF/persistence.xml`, `web.xml` e `faces-config.xml`.
-2. **Remova** descritores proprietários de servidor (`glassfish-resources.xml`, blocos `<datasource>` do `standalone.xml`, `<Resource>` do `context.xml`).
-3. **Adicione** `jakarta-boot-starter-web` ou `jakarta-boot-starter-faces` ao seu `pom.xml` e centralize toda a configuração em `src/main/resources/application.properties`.
+2. **Remova** descritores proprietários de servidor (`glassfish-resources.xml`, `<Resource>` do `context.xml`).
+3. **Adicione** `jakarta-boot-starter-web` ou `jakarta-boot-starter-faces` (ou os respectivos starters `-tomcat`) ao seu `pom.xml` e centralize toda a configuração em `src/main/resources/application.properties`.
 
 ---
 
@@ -282,7 +274,7 @@ Todas as propriedades podem ser sobrescritas por **Variáveis de Ambiente** (ex:
 jakarta-boot/
 ├── jakarta-boot-api                  # Contratos SPI (ServerAdapter), modelos e exceções
 ├── jakarta-boot-core                 # Motor CDI Lite, Config, JPA, Data, Faces, i18n, RFC 9457, Health e Security
-├── jakarta-boot-server-adapters      # Implementações SPI (WildFly, Payara, GlassFish, Open Liberty, Tomcat)
+├── jakarta-boot-server-adapters      # Implementações SPI (Payara, GlassFish, Tomcat)
 ├── jakarta-boot-starter-web          # Starter REST/Core para servidores Jakarta EE 11 completos
 ├── jakarta-boot-starter-tomcat       # Starter REST/Core autocontido para Apache Tomcat 11+
 ├── jakarta-boot-starter-faces        # Starter Jakarta Faces 4.1 para servidores Jakarta EE 11 completos
@@ -291,7 +283,6 @@ jakarta-boot/
 ├── docs/                             # Jakarta Boot Initializr (GitHub Pages), Guias e ADRs (v1.4)
 ├── .gitignore                        # Arquivos ignorados (Maven, IDEs, bancos locais)
 └── LICENSE                           # Apache License 2.0
-
 ```
 
 ---
@@ -303,6 +294,7 @@ Para compilar todos os módulos e verificar a cobertura de testes unitários (ex
 ```bash
 mvn clean test verify
 ```
+
 ## Licença
 
 Distribuído sob a **Apache License 2.0**. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.

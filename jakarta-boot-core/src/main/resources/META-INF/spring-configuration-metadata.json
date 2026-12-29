@@ -145,6 +145,12 @@
       "description": "Define se a unidade de persistência utilizará transações gerenciadas via JTA."
     },
     {
+      "name": "jakarta.jpa.allow-destructive-ddl-in-prod",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Permite explicitamente valores destrutivos de jakarta.jpa.ddl-auto quando o perfil prod está ativo."
+    },
+    {
       "name": "jakarta.flyway.enabled",
       "type": "java.lang.Boolean",
       "defaultValue": true,
@@ -195,6 +201,47 @@
       "description": "URI de callback após autenticação bem-sucedida no provedor OIDC."
     },
     {
+      "name": "jakarta.security.fail-on-unconfigured-roles",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Bloqueia a inicialização se houver classes com @RolesAllowed/@DeclareRoles sem OAuth2/OIDC configurado."
+    },
+    {
+      "name": "jakarta.security.headers.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Habilita a injeção automática de cabeçalhos de segurança HTTP (nosniff, X-Frame-Options, Referrer-Policy, HSTS)."
+    },
+    {
+      "name": "jakarta.security.headers.frame-options",
+      "type": "java.lang.String",
+      "defaultValue": "SAMEORIGIN",
+      "description": "Valor do cabeçalho X-Frame-Options (SAMEORIGIN, DENY ou disabled)."
+    },
+    {
+      "name": "jakarta.security.headers.referrer-policy",
+      "type": "java.lang.String",
+      "defaultValue": "strict-origin-when-cross-origin",
+      "description": "Política enviada no cabeçalho Referrer-Policy."
+    },
+    {
+      "name": "jakarta.security.headers.content-security-policy",
+      "type": "java.lang.String",
+      "description": "Política Content-Security-Policy (CSP) customizada."
+    },
+    {
+      "name": "jakarta.security.headers.hsts-enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Envia Strict-Transport-Security quando a requisição ocorrer via HTTPS."
+    },
+    {
+      "name": "jakarta.server.forward-headers-strategy",
+      "type": "java.lang.String",
+      "defaultValue": "none",
+      "description": "Estratégia de confiança para cabeçalhos de reverse proxy X-Forwarded-* (none, native, framework)."
+    },
+    {
       "name": "jakarta.faces.project-stage",
       "type": "java.lang.String",
       "defaultValue": "Production",
@@ -205,6 +252,11 @@
       "type": "java.lang.String",
       "defaultValue": "server",
       "description": "Onde o estado da árvore de componentes Faces é armazenado (server ou client)."
+    },
+    {
+      "name": "jakarta.faces.state-encryption-key",
+      "type": "java.lang.String",
+      "description": "Chave de criptografia obrigatória para estado client-side no Jakarta Faces em produção."
     },
     {
       "name": "jakarta.faces.facelets-skip-comments",
@@ -261,6 +313,12 @@
       "description": "Habilita validação em nível de classe (<f:validateWholeBean>) no Faces 4.1."
     },
     {
+      "name": "jakarta.faces.resource-excludes",
+      "type": "java.lang.String",
+      "defaultValue": ".class .jsp .jspx .properties .yaml .yml .xml .sql",
+      "description": "Lista separada por espaços de extensões de arquivo bloqueadas na pasta de recursos do Jakarta Faces."
+    },
+    {
       "name": "jakarta.faces.welcome-files",
       "type": "java.lang.String",
       "defaultValue": "index.xhtml",
@@ -306,58 +364,6 @@
       "description": "URI base para documentação dos tipos de erro no campo type da RFC 9457."
     },
     {
-      "name": "jakarta.security.fail-on-unconfigured-roles",
-      "type": "java.lang.Boolean",
-      "defaultValue": true,
-      "description": "Bloqueia a inicialização se houver classes com @RolesAllowed/@DeclareRoles sem OAuth2/OIDC configurado."
-    },
-    {
-      "name": "jakarta.security.headers.enabled",
-      "type": "java.lang.Boolean",
-      "defaultValue": true,
-      "description": "Habilita a injeção automática de cabeçalhos de segurança HTTP (nosniff, X-Frame-Options, Referrer-Policy, HSTS)."
-    },
-    {
-      "name": "jakarta.security.headers.frame-options",
-      "type": "java.lang.String",
-      "defaultValue": "SAMEORIGIN",
-      "description": "Valor do cabeçalho X-Frame-Options (SAMEORIGIN, DENY ou disabled)."
-    },
-    {
-      "name": "jakarta.security.headers.referrer-policy",
-      "type": "java.lang.String",
-      "defaultValue": "strict-origin-when-cross-origin",
-      "description": "Política enviada no cabeçalho Referrer-Policy."
-    },
-    {
-      "name": "jakarta.security.headers.content-security-policy",
-      "type": "java.lang.String",
-      "description": "Política Content-Security-Policy (CSP) customizada."
-    },
-    {
-      "name": "jakarta.security.headers.hsts-enabled",
-      "type": "java.lang.Boolean",
-      "defaultValue": true,
-      "description": "Envia Strict-Transport-Security quando a requisição ocorrer via HTTPS."
-    },
-    {
-      "name": "jakarta.server.forward-headers-strategy",
-      "type": "java.lang.String",
-      "defaultValue": "none",
-      "description": "Estratégia de confiança para cabeçalhos de reverse proxy X-Forwarded-* (none, native, framework)."
-    },
-    {
-      "name": "jakarta.jpa.allow-destructive-ddl-in-prod",
-      "type": "java.lang.Boolean",
-      "defaultValue": false,
-      "description": "Permite explicitamente valores destrutivos de jakarta.jpa.ddl-auto quando o perfil prod está ativo."
-    },
-    {
-      "name": "jakarta.faces.state-encryption-key",
-      "type": "java.lang.String",
-      "description": "Chave de criptografia obrigatória para estado client-side no Jakarta Faces em produção."
-    },
-    {
       "name": "jakarta.health.cache-ttl",
       "type": "java.lang.String",
       "defaultValue": "5s",
@@ -372,12 +378,88 @@
       "name": "jakarta.health.security.roles",
       "type": "java.lang.String",
       "description": "Lista separada por vírgula de roles autorizadas a consultar /health/live e /health/ready."
+    }
+  ],
+  "hints": [
+    {
+      "name": "jakarta.jpa.ddl-auto",
+      "values": [
+        {
+          "value": "none",
+          "description": "Nenhuma ação automática de schema DDL."
+        },
+        {
+          "value": "validate",
+          "description": "Valida o schema do banco contra as entidades JPA."
+        },
+        {
+          "value": "update",
+          "description": "Atualiza o schema do banco incrementalmente."
+        },
+        {
+          "value": "create",
+          "description": "Cria o schema no startup (bloqueado em prod)."
+        },
+        {
+          "value": "create-drop",
+          "description": "Cria no startup e remove no shutdown (bloqueado em prod)."
+        },
+        {
+          "value": "drop",
+          "description": "Remove o schema (bloqueado em prod)."
+        }
+      ]
     },
     {
-      "name": "jakarta.faces.resource-excludes",
-      "type": "java.lang.String",
-      "defaultValue": ".class .jsp .jspx .properties .yaml .yml .xml .sql",
-      "description": "Lista separada por espaços de extensões de arquivo bloqueadas na pasta de recursos do Jakarta Faces."
+      "name": "jakarta.faces.project-stage",
+      "values": [
+        {
+          "value": "Production",
+          "description": "Modo otimizado de produção (padrão)."
+        },
+        {
+          "value": "Development",
+          "description": "Modo de desenvolvimento com diagnósticos e hot-reload de Facelets (bloqueado em prod)."
+        },
+        {
+          "value": "UnitTest",
+          "description": "Modo para testes unitários."
+        },
+        {
+          "value": "SystemTest",
+          "description": "Modo para testes de sistema/integração."
+        }
+      ]
+    },
+    {
+      "name": "jakarta.faces.state-saving-method",
+      "values": [
+        {
+          "value": "server",
+          "description": "Armazena o estado da árvore na sessão HTTP (padrão)."
+        },
+        {
+          "value": "client",
+          "description": "Serializa o estado no cliente (exige jakarta.faces.state-encryption-key em prod)."
+        }
+      ]
+    },
+    {
+      "name": "jakarta.server.forward-headers-strategy",
+      "values": [
+        {
+          "value": "none",
+          "description": "Ignora cabeçalhos X-Forwarded-* por segurança (padrão)."
+        },
+        {
+          "value": "native",
+          "description": "Delega o tratamento de proxy reverso ao servidor de aplicação."
+        },
+        {
+          "value": "framework",
+          "description": "Processa cabeçalhos X-Forwarded-* na camada da aplicação."
+        }
+      ]
     }
   ]
 }

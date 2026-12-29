@@ -15,14 +15,10 @@ class RunMojoAndWatcherTest {
 
     @Test
     void deveResolverDiretoriosDeDeployParaTodosOsServidores(@TempDir Path home) {
-        assertThat(RunMojo.resolveDeployDirectory(home, "wildfly"))
-                .isEqualTo(home.resolve("standalone/deployments"));
         assertThat(RunMojo.resolveDeployDirectory(home, "payara"))
                 .isEqualTo(home.resolve("glassfish/domains/domain1/autodeploy"));
         assertThat(RunMojo.resolveDeployDirectory(home, "glassfish"))
                 .isEqualTo(home.resolve("glassfish/domains/domain1/autodeploy"));
-        assertThat(RunMojo.resolveDeployDirectory(home, "liberty"))
-                .isEqualTo(home.resolve("usr/servers/defaultServer/dropins"));
         assertThat(RunMojo.resolveDeployDirectory(home, "tomcat"))
                 .isEqualTo(home.resolve("webapps"));
     }

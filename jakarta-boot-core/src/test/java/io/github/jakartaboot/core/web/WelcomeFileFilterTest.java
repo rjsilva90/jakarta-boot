@@ -106,4 +106,43 @@ class WelcomeFileFilterTest {
 
         assertThat(WelcomeFileFilter.parseWelcomeFiles(" , ")).containsExactly("index.xhtml");
     }
+
+    @Test
+    void shouldResolveWelcomeFileFromMetaInfResourcesAndHandleEdgeCases() throws Exception {
+        WelcomeFileFilter defaultFilter = new WelcomeFileFilter();
+        assertThat(WelcomeFileFilter.parseWelcomeFiles(null)).containsExactly("index.xhtml");
+        assertThat(WelcomeFileFilter.parseWelcomeFiles("")).containsExactly("index.xhtml");
+
+        HttpServletRequest req = mock(HttpServletRequest.class);
+        HttpServletResponse resp = mock(HttpServletResponse.class);
+        FilterChain chain = mock(FilterChain.class);
+        ServletContext ctx = mock(ServletContext.class);
+        RequestDispatcher dispatcher = mock(RequestDispatcher.class);
+
+        ClassLoader metaInfCl = new ClassLoader(getClass().getClassLoader()) {
+            @Override
+            public java.net.URL getResource(String name) {
+                if ("META-INF/resources/index.xhtml".equals(name)) {
+                    try {
+                        return URI.create("file:///jar/META-INF/resources/index.xhtml").toURL();
+                    } catch (Exception e) {
+                        return null;
+                    }
+                }
+                return super.getResource(name);
+            }
+        };
+
+        when(req.getMethod()).thenReturn("GET");
+        when(req.getContextPath()).thenReturn("");
+        when(req.getRequestURI()).thenReturn("/");
+        when(req.getServletContext()).thenReturn(ctx);
+        when(ctx.getResource("/index.xhtml")).thenReturn(null);
+        when(ctx.getClassLoader()).thenReturn(metaInfCl);
+        when(req.getRequestDispatcher("/index.xhtml")).thenReturn(dispatcher);
+
+        defaultFilter.doFilter(req, resp, chain);
+        verify(dispatcher).forward(req, resp);
+    }
+
 }

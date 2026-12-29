@@ -70,13 +70,14 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
 
     @Discovery
     public void registerRepositoryStereotype(MetaAnnotations metaAnnotations) {
-        metaAnnotations.addStereotype(Repository.class);
+        metaAnnotations.addStereotype(Repository.class)
+                .addAnnotation(RequestScoped.class);
     }
 
     @Discovery
     public void scanWebappClasses(ScannedClasses scan) {
-        if (new io.github.jakartaboot.core.runtime.RuntimeDetector()
-                .detect() != io.github.jakartaboot.api.ServerType.TOMCAT) {
+        ServerType detected = new RuntimeDetector().detect();
+        if (detected != ServerType.TOMCAT) {
             return;
         }
         scanWebInfClassesIfPresent(scan);
@@ -88,16 +89,13 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
             return;
         }
         try {
-            // Localiza a raiz de WEB-INF/classes (no Tomcat, o WebappClassLoader expõe URLs
-            // file:/.../WEB-INF/classes/)
             Enumeration<URL> roots = cl.getResources("");
             while (roots.hasMoreElements()) {
                 URL rootUrl = roots.nextElement();
-                if ("file".equalsIgnoreCase(rootUrl.getProtocol())) {
+                String protocol = rootUrl.getProtocol();
+                if ("file".equalsIgnoreCase(protocol)) {
                     Path rootPath = Paths.get(rootUrl.toURI());
                     String normalized = rootPath.toString().replace('\\', '/');
-                    // Garante que estamos escaneando apenas o diretório de classes da aplicação
-                    // (WEB-INF/classes ou target/classes)
                     if (normalized.endsWith("/WEB-INF/classes") || normalized.endsWith("/target/classes")) {
                         try (Stream<Path> walk = Files.walk(rootPath)) {
                             walk.filter(
@@ -114,13 +112,15 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
                 }
             }
         } catch (Exception e) {
-            // Em servidores Full Profile (WildFly/Payara/Liberty), o container já escaneia
-            // WEB-INF/classes nativamente
+            // Fallback seguro caso o container restrinja acesso ao ClassLoader
         }
     }
 
     @Enhancement(types = jakarta.data.repository.DataRepository.class, withSubtypes = true, withAnnotations = Repository.class)
     public void discoverRepositories(ClassInfo classInfo) {
+        if (!classInfo.isInterface()) {
+            return;
+        }
         AnnotationInfo repoAnn = classInfo.annotation(Repository.class);
         String dataStore = "default";
         if (repoAnn != null && repoAnn.hasMember("dataStore")) {
@@ -202,11 +202,9 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
                 emfBuilder.qualifier(Default.class);
                 emBuilder.qualifier(Default.class);
             }
-
         }
 
-        // Registra cada interface @Repository (Jakarta Data 1.0) como bean CDI
-        // injetável
+        // Registra cada interface @Repository (Jakarta Data 1.0) como bean CDI injetável
         for (JakartaDataRepositoryMetadata repoMeta : discoveredRepositories) {
             try {
                 Class<?> repoClass = Class.forName(
@@ -227,8 +225,7 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
                 .qualifier(Default.class)
                 .createWith(MessageBundleResolverCreator.class);
 
-
-                // Registra bean EL #{msg} apenas se i18n estiver configurado ou houver bundle no classpath (RF11)
+        // Registra bean EL #{msg} apenas se i18n estiver configurado ou houver bundle no classpath (RF11)
         if (isI18nActive(config)) {
             String bundleVar = config.getString("jakarta.i18n.bundle-var", MessageBundleResolver.DEFAULT_BUNDLE_VAR);
             components.addBean(I18nMessageBundleBean.class)
@@ -240,7 +237,6 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
                     .qualifier(new NamedLiteral(bundleVar))
                     .createWith(I18nMessageBundleBeanCreator.class);
         }
-
     }
 
     @jakarta.enterprise.inject.build.compatible.spi.Validation
@@ -474,5 +470,4 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
             }
         }
     }
-
 }

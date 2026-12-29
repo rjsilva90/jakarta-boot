@@ -8,10 +8,10 @@ Adicione apenas o *starter* adequado ao seu ambiente de execução no `pom.xml`:
 
 | Starter | Ambiente Alvo | O que inclui |
 | :--- | :--- | :--- |
-| `jakarta-boot-starter-web` | WildFly, Payara, GlassFish, Open Liberty | Core + APIs CDI, JAX-RS, JPA, Data, Security |
-| `jakarta-boot-starter-tomcat` | Apache Tomcat 11 | Starter Web + Weld (CDI), Hibernate 7, Narayana (JTA), HikariCP |
-| `jakarta-boot-starter-faces` | WildFly, Payara, GlassFish, Open Liberty | Starter Web + Autoconfiguração Zero-XML Jakarta Faces 4.1 |
-| `jakarta-boot-starter-faces-tomcat` | Apache Tomcat 11 | Starter Tomcat + Eclipse Mojarra 4.1 + Expressly 6.0 |
+| `jakarta-boot-starter-web` | Payara Server 7+, Eclipse GlassFish 8+ | Core + APIs CDI, JAX-RS, JPA, Data, Security |
+| `jakarta-boot-starter-tomcat` | Apache Tomcat 11+ | Starter Web + Weld (CDI), Hibernate 7, Narayana (JTA), HikariCP |
+| `jakarta-boot-starter-faces` | Payara Server 7+, Eclipse GlassFish 8+ | Starter Web + Autoconfiguração Zero-XML Jakarta Faces 4.1 |
+| `jakarta-boot-starter-faces-tomcat` | Apache Tomcat 11+ | Starter Tomcat + Eclipse Mojarra 4.1 + Expressly 6.0 |
 
 ```xml
 <dependency>
@@ -33,7 +33,7 @@ jakarta.profiles.active=dev
 # Banco de dados principal (driver e dialeto inferidos pela URL)
 jakarta.datasource.url=jdbc:postgresql://localhost:5432/appdb
 jakarta.datasource.username=app
-jakarta.datasource.password=\${DB_PASSWORD:secret}
+jakarta.datasource.password=${DB_PASSWORD:secret}
 jakarta.datasource.pool.max-size=20
 
 # JPA & Jakarta Data
@@ -47,7 +47,7 @@ Defina prefixos nomeados para conectar a múltiplos bancos simultaneamente:
 ```properties
 jakarta.datasource.analytics.url=jdbc:mysql://localhost:3306/analytics
 jakarta.datasource.analytics.username=report
-jakarta.datasource.analytics.password=\${ANALYTICS_PASS}
+jakarta.datasource.analytics.password=${ANALYTICS_PASS}
 ```
 
 Injete pelo qualificador `@Named` ou vincule diretamente a um repositório Jakarta Data:
@@ -111,7 +111,7 @@ jakarta.rest.problem-details.base-type-uri=https://suaempresa.com
 jakarta.security.oauth2.issuer-uri=https://suaempresa.com
 jakarta.security.oauth2.client-id=minha-app
 # Opcional: habilita login com redirecionamento para views Jakarta Faces
-jakarta.security.oauth2.client-secret=\${OIDC_SECRET}
+jakarta.security.oauth2.client-secret=${OIDC_SECRET}
 jakarta.security.oauth2.redirect-uri=https://suaempresa.com
 ```
 

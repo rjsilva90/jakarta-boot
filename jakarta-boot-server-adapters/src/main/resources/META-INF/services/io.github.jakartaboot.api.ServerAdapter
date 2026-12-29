@@ -1,5 +1,3 @@
-io.github.jakartaboot.adapters.WildFlyAdapter
 io.github.jakartaboot.adapters.PayaraGlassFishAdapter
 io.github.jakartaboot.adapters.GlassFishAdapter
-io.github.jakartaboot.adapters.OpenLibertyAdapter
 io.github.jakartaboot.adapters.TomcatAdapter

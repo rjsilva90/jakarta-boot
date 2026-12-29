@@ -34,26 +34,10 @@ class ServerAdaptersTest {
                 .toList();
 
         assertThat(supported).containsExactlyInAnyOrder(
-                ServerType.WILDFLY,
                 ServerType.PAYARA,
                 ServerType.GLASSFISH,
-                ServerType.OPEN_LIBERTY,
                 ServerType.TOMCAT
         );
-    }
-
-    @Test
-    void deveTraduzirPropriedadesParaWildFly() {
-        WildFlyAdapter adapter = new WildFlyAdapter();
-        Map<String, String> props = adapter.translatePoolProperties(sampleConfig);
-
-        assertThat(props)
-                .containsEntry("jndi-name", "java:app/jdbc/default")
-                .containsEntry("driver-class", "org.postgresql.Driver")
-                .containsEntry("min-pool-size", "5")
-                .containsEntry("max-pool-size", "30")
-                .containsEntry("idle-timeout-minutes", "5")
-                .containsEntry("blocking-timeout-wait-millis", "15000");
     }
 
     @Test
@@ -73,16 +57,8 @@ class ServerAdaptersTest {
                 .containsEntry("max-wait-time-in-millis", "15000");
     }
 
-        @Test
-    void deveTraduzirPropriedadesParaOpenLibertyETomcat() {
-        OpenLibertyAdapter liberty = new OpenLibertyAdapter();
-        Map<String, String> libertyProps = liberty.translatePoolProperties(sampleConfig);
-        assertThat(libertyProps)
-                .containsEntry("jndiName", "java:app/jdbc/default")
-                .containsEntry("maxPoolSize", "30")
-                .containsEntry("maxIdleTime", "300s")
-                .containsEntry("connectionTimeout", "15s");
-
+    @Test
+    void deveTraduzirPropriedadesParaTomcat() {
         TomcatAdapter tomcat = new TomcatAdapter();
         Map<String, String> tomcatProps = tomcat.translatePoolProperties(sampleConfig);
         assertThat(tomcatProps)
@@ -90,5 +66,4 @@ class ServerAdaptersTest {
                 .containsEntry("maximumPoolSize", "30")
                 .containsEntry("poolName", "JakartaBootPool-default");
     }
-
 }

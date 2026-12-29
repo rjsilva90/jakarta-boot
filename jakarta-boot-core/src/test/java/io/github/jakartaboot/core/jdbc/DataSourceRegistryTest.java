@@ -37,7 +37,7 @@ class DataSourceRegistryTest {
         ServerAdapter stubAdapter = new ServerAdapter() {
             @Override
             public ServerType supportedServer() {
-                return ServerType.WILDFLY;
+                return ServerType.PAYARA;
             }
 
             @Override
@@ -62,7 +62,7 @@ class DataSourceRegistryTest {
         assertThat(registry.getAllConfigs()).hasSize(2);
     }
 
-        @Test
+    @Test
     void deveProvisionarDataSourceAutomaticamenteQuandoNaoExistirNoJndi() throws Exception {
         DataSourceRegistry registry = new DataSourceRegistry(
                 List.of(defaultCfg),
@@ -70,7 +70,6 @@ class DataSourceRegistryTest {
                 jndi -> { throw new NamingException("JNDI indisponível"); }
         );
 
-        // Como org.h2.Driver ou driver inválido será testado:
         DataSourceConfig badDriverCfg = new DataSourceConfig(
                 "invalido", "java:app/jdbc/invalido", "jdbc:desconhecido://localhost/db",
                 "sa", "", "com.inexistente.Driver", "Dialect",
@@ -89,18 +88,17 @@ class DataSourceRegistryTest {
 
     @Test
     void deveResolverAdaptadorCorretoPeloServerType() {
-        ServerAdapter wildflyStub = mock(ServerAdapter.class);
-        org.mockito.Mockito.when(wildflyStub.supportedServer()).thenReturn(ServerType.WILDFLY);
+        ServerAdapter payaraStub = mock(ServerAdapter.class);
+        org.mockito.Mockito.when(payaraStub.supportedServer()).thenReturn(ServerType.PAYARA);
 
-        ServerAdapterResolver resolver = new ServerAdapterResolver(List.of(wildflyStub));
+        ServerAdapterResolver resolver = new ServerAdapterResolver(List.of(payaraStub));
 
-        assertThat(resolver.resolve(ServerType.WILDFLY)).contains(wildflyStub);
+        assertThat(resolver.resolve(ServerType.PAYARA)).contains(payaraStub);
         assertThat(resolver.resolve(ServerType.TOMCAT)).isEmpty();
     }
 
-        @Test
+    @Test
     void deveExercitarDriverManagerDataSourceQuandoFallbackForAtivado() throws Exception {
-        // Registra um driver JDBC stub em memória para testar o fallback sem depender de H2 no core
         java.sql.Connection mockConn = mock(java.sql.Connection.class);
         java.sql.Driver stubDriver = new java.sql.Driver() {
             @Override public java.sql.Connection connect(String url, java.util.Properties info) { return mockConn; }
@@ -137,5 +135,4 @@ class DataSourceRegistryTest {
             java.sql.DriverManager.deregisterDriver(stubDriver);
         }
     }
-
 }

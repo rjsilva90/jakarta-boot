@@ -7,6 +7,7 @@ import io.github.jakartaboot.core.i18n.I18nMessageInterpolator;
 import io.github.jakartaboot.core.i18n.MessageBundleResolver;
 import io.github.jakartaboot.core.jdbc.DataSourceRegistry;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.MessageInterpolator;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,8 @@ import java.util.Optional;
 import java.util.Properties;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class HardeningAndI18nValidationTest {
@@ -93,4 +96,50 @@ class HardeningAndI18nValidationTest {
         assertThat(interpolator.interpolate("{jakarta.validation.constraints.NotNull.message}", null))
                 .isEqualTo("must not be null");
     }
+
+    @Test
+    void shouldCoverHealthDurationParsingAndProblemDetailJsonEscaping() throws Exception {
+        assertThat(HealthCheckEvaluator.parseDuration("250ms")).isEqualTo(java.time.Duration.ofMillis(250));
+        assertThat(HealthCheckEvaluator.parseDuration("2m")).isEqualTo(java.time.Duration.ofMinutes(2));
+        assertThat(HealthCheckEvaluator.parseDuration("1500")).isEqualTo(java.time.Duration.ofMillis(1500));
+        assertThat(HealthCheckEvaluator.parseDuration("invalido")).isEqualTo(java.time.Duration.ofSeconds(5));
+        assertThat(HealthCheckEvaluator.parseDuration("")).isEqualTo(java.time.Duration.ofSeconds(5));
+
+        // Testa Servlet retornando 403 Forbidden em produção para IP externo
+        Properties prodProps = new Properties();
+        prodProps.setProperty("jakarta.profiles.active", "prod");
+        HealthCheckServlet servlet = new HealthCheckServlet();
+        servlet.config = BootConfigurationTestHelper.fromProperties(prodProps);
+        servlet.evaluator = new HealthCheckEvaluator(mock(DataSourceRegistry.class));
+
+        HttpServletRequest req = mock(HttpServletRequest.class);
+        HttpServletResponse resp = mock(HttpServletResponse.class);
+        java.io.StringWriter body = new java.io.StringWriter();
+        when(req.getMethod()).thenReturn("GET");
+        when(req.getRemoteAddr()).thenReturn("8.8.8.8");
+        when(resp.getWriter()).thenReturn(new java.io.PrintWriter(body));
+
+        servlet.service(req, resp);
+        verify(resp).setStatus(HttpServletResponse.SC_FORBIDDEN);
+        assertThat(body.toString()).contains("Forbidden");
+
+        // Testa ProblemDetail com caracteres de controle e campos opcionais nulos
+        var pd = new io.github.jakartaboot.core.rest.ProblemDetail(
+                null,
+                "Erro \"Teste\"\b\f\r\t\u0001",
+                422,
+                null,
+                null,
+                null,
+                List.of(
+                        new io.github.jakartaboot.core.rest.ProblemDetail.FieldViolation("campo1", "msg1"),
+                        new io.github.jakartaboot.core.rest.ProblemDetail.FieldViolation("campo2", "msg2")));
+        String json = pd.toJson();
+        assertThat(json)
+                .contains("\"type\":\"about:blank\"")
+                .contains("\"status\":422")
+                .contains("\\u0001")
+                .contains("\"field\":\"campo2\"");
+    }
+
 }
