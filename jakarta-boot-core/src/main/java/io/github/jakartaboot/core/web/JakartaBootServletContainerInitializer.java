@@ -138,6 +138,21 @@ public class JakartaBootServletContainerInitializer implements ServletContainerI
                 LOG.info("Jakarta Boot: FacesServlet registrado automaticamente (*.xhtml).");
             }
         }
+
+        // 3. Registra WelcomeFileFilter para encaminhar "/" -> welcome-files (ou
+        // index.xhtml)
+        registerWelcomeFileFilter(ctx);
+    }
+
+    private void registerWelcomeFileFilter(ServletContext ctx) {
+        FilterRegistration.Dynamic filter = ctx.addFilter("JakartaBootWelcomeFileFilter",
+                new WelcomeFileFilter(config));
+        if (filter != null) {
+            filter.addMappingForUrlPatterns(
+                    EnumSet.of(DispatcherType.REQUEST),
+                    true,
+                    "/*");
+        }
     }
 
     boolean isFacesPresentOnClasspath(ClassLoader cl) {

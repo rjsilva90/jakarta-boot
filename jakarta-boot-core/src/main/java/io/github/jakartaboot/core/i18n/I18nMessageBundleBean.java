@@ -13,6 +13,13 @@ public class I18nMessageBundleBean extends AbstractMap<String, String> {
     @Inject
     private MessageBundleResolver resolver;
 
+    public I18nMessageBundleBean() {
+    }
+
+    public I18nMessageBundleBean(MessageBundleResolver resolver) {
+        this.resolver = resolver;
+    }
+
     @Override
     public String get(Object key) {
         if (key == null) {

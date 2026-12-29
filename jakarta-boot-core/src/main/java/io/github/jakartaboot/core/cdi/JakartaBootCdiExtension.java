@@ -7,6 +7,7 @@ import io.github.jakartaboot.core.concurrency.VirtualThreadExecutorProvider;
 import io.github.jakartaboot.core.config.BootConfiguration;
 import io.github.jakartaboot.core.data.JakartaDataRepositoryMetadata;
 import io.github.jakartaboot.core.health.HealthCheckEvaluator;
+import io.github.jakartaboot.core.i18n.I18nMessageBundleBean;
 import io.github.jakartaboot.core.i18n.MessageBundleResolver;
 import io.github.jakartaboot.core.jdbc.DataSourceConfigParser;
 import io.github.jakartaboot.core.jdbc.DataSourceRegistry;
@@ -72,9 +73,10 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
         metaAnnotations.addStereotype(Repository.class);
     }
 
-        @Discovery
+    @Discovery
     public void scanWebappClasses(ScannedClasses scan) {
-        if (new io.github.jakartaboot.core.runtime.RuntimeDetector().detect() != io.github.jakartaboot.api.ServerType.TOMCAT) {
+        if (new io.github.jakartaboot.core.runtime.RuntimeDetector()
+                .detect() != io.github.jakartaboot.api.ServerType.TOMCAT) {
             return;
         }
         scanWebInfClassesIfPresent(scan);
@@ -225,6 +227,20 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
                 .qualifier(Default.class)
                 .createWith(MessageBundleResolverCreator.class);
 
+
+                // Registra bean EL #{msg} apenas se i18n estiver configurado ou houver bundle no classpath (RF11)
+        if (isI18nActive(config)) {
+            String bundleVar = config.getString("jakarta.i18n.bundle-var", MessageBundleResolver.DEFAULT_BUNDLE_VAR);
+            components.addBean(I18nMessageBundleBean.class)
+                    .type(I18nMessageBundleBean.class)
+                    .type(java.util.Map.class)
+                    .scope(RequestScoped.class)
+                    .name(bundleVar)
+                    .qualifier(Default.class)
+                    .qualifier(new NamedLiteral(bundleVar))
+                    .createWith(I18nMessageBundleBeanCreator.class);
+        }
+
     }
 
     @jakarta.enterprise.inject.build.compatible.spi.Validation
@@ -249,6 +265,23 @@ public class JakartaBootCdiExtension implements BuildCompatibleExtension {
                 .withParam("repoClass", repoMeta.repositoryClassName())
                 .withParam("unitName", repoMeta.resolvedUnitName())
                 .createWith(creatorClass);
+    }
+
+    static boolean isI18nActive(BootConfiguration config) {
+        if (!config.getKeysWithPrefix("jakarta.i18n.").isEmpty()) {
+            return true;
+        }
+        return new MessageBundleResolver(config).hasBundleAvailable();
+    }
+
+    public static class I18nMessageBundleBeanCreator
+            implements SyntheticBeanCreator<io.github.jakartaboot.core.i18n.I18nMessageBundleBean> {
+        @Override
+        public io.github.jakartaboot.core.i18n.I18nMessageBundleBean create(Instance<Object> lookup,
+                Parameters params) {
+            MessageBundleResolver resolver = lookup.select(MessageBundleResolver.class).get();
+            return new io.github.jakartaboot.core.i18n.I18nMessageBundleBean(resolver);
+        }
     }
 
     public List<JakartaDataRepositoryMetadata> getDiscoveredRepositories() {

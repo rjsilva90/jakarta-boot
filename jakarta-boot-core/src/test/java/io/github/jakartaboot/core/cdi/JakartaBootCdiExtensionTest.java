@@ -12,6 +12,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
 
 import java.lang.annotation.Annotation;
 
@@ -20,6 +21,7 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 
 import io.github.jakartaboot.core.config.BootConfiguration;
+import io.github.jakartaboot.core.i18n.I18nMessageBundleBean;
 import io.github.jakartaboot.core.i18n.MessageBundleResolver;
 import io.github.jakartaboot.core.jdbc.DataSourceRegistry;
 import io.github.jakartaboot.core.jpa.PersistenceUnitManager;
@@ -411,6 +413,50 @@ class JakartaBootCdiExtensionTest {
             } else {
                 System.clearProperty("catalina.home");
             }
+        }
+    }
+
+        @Test
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    void deveRegistrarBeanDeMensagensApenasQuandoI18nEstiverAtivo() {
+        // 1. Sem configuração jakarta.i18n.* e sem messages.properties no classpath -> NÃO registra bean EL
+        SyntheticComponents componentsSemI18n = mock(SyntheticComponents.class);
+        SyntheticBeanBuilder builderSemI18n = mock(SyntheticBeanBuilder.class, RETURNS_SELF);
+        when(componentsSemI18n.addBean(any())).thenReturn(builderSemI18n);
+
+        JakartaBootCdiExtension extension = new JakartaBootCdiExtension();
+        extension.registerBeans(componentsSemI18n);
+
+        verify(componentsSemI18n, never()).addBean(I18nMessageBundleBean.class);
+
+        // 2. Com propriedade jakarta.i18n.* configurada -> registra I18nMessageBundleBean com @Named("msg") e executa Creator
+        System.setProperty("jakarta.i18n.default-locale", "pt-BR");
+        try {
+            SyntheticComponents componentsComI18n = mock(SyntheticComponents.class);
+            SyntheticBeanBuilder builderComI18n = mock(SyntheticBeanBuilder.class, RETURNS_SELF);
+            when(componentsComI18n.addBean(any())).thenReturn(builderComI18n);
+
+            extension.registerBeans(componentsComI18n);
+
+            // ---> POSIÇÃO EXATA:
+            verify(componentsComI18n).addBean(I18nMessageBundleBean.class);
+            verify(builderComI18n).name("msg");
+            verify(builderComI18n).qualifier(
+                    argThat((Annotation ann) -> ann instanceof Named named && "msg".equals(named.value())));
+
+            Instance<Object> lookup = mock(Instance.class);
+            Parameters params = mock(Parameters.class);
+            MessageBundleResolver resolver = new MessageBundleResolver(new BootConfiguration());
+            Instance<MessageBundleResolver> resolverInst = mock(Instance.class);
+            when(resolverInst.get()).thenReturn(resolver);
+            when(lookup.select(MessageBundleResolver.class)).thenReturn(resolverInst);
+
+            I18nMessageBundleBean bean = new JakartaBootCdiExtension.I18nMessageBundleBeanCreator()
+                    .create(lookup, params);
+            assertThat(bean).isNotNull();
+            assertThat(bean.get("chave.teste")).isEqualTo("???chave.teste???");
+        } finally {
+            System.clearProperty("jakarta.i18n.default-locale");
         }
     }
 
